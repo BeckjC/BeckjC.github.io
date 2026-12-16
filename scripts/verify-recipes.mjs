@@ -1,5 +1,5 @@
-// Local UI acceptance. Uses an already installed Playwright + Chromium.
-// Run: node scripts/verify-recipes.mjs http://127.0.0.1:4173
+
+
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -16,7 +16,7 @@ const errors = []
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
   page.on('pageerror', (error) => errors.push(error.message))
-  // No API writes: test navigation/filtering, never newsletter/intake submissions.
+
   await page.route('**/api/**', (route) => route.abort())
   await page.goto(`${base}/nans-recipes`)
   const cards = page.locator('.recipes-grid article')
@@ -41,7 +41,7 @@ try {
   await search.fill('zzzz-no-recipe')
   assert.equal(await cards.count(), 0)
   assert.match(await page.locator('main').innerText(), /no recipes|no matches/i)
-  // Locate an explicit reset control without coupling the test to copy.
+
   const recovery = page.getByRole('button', { name: /clear|reset|all recipes/i }).last()
   await recovery.click()
   assert.equal(await cards.count(), 20)

@@ -6,7 +6,7 @@ const normalizeName = (value) => value
 
 const nameOrder = new Intl.Collator('en', { sensitivity: 'base' })
 
-// Match names only: many recipes are image scans, not searchable ingredients.
+
 export function findRecipes(recipes, query = '', order = 'original') {
   const words = normalizeName(query).trim().split(/\s+/).filter(Boolean)
   const matches = recipes.filter(({ title }) => {

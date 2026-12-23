@@ -1,98 +1,140 @@
-import { useEffect, useMemo, useState, useRef } from 'react'
-import { SPOTS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, numberOrNull, latestMetric, buoyUrl } from '../lib/surf.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { SPOTS, SWELLS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, swellComponents, windAt, hoursForDay, incomingArrow, compassName } from '../lib/surf.js'
+import { COASTLINE } from '../lib/iv-coastline.js'
 import './surf.css'
 
-function useSource(url, refresh){
- const [state,setState]=useState({loading:true})
- useEffect(()=>{let active=true;setState({loading:true});cachedFetch(url,refresh>0).then(v=>{if(active)setState(v)}).catch(()=>{if(active)setState({error:'Temporarily unavailable. Try refresh.'})});return()=>{active=false}},[url,refresh])
- return state
+const display = (n, d = 1) => Number.isFinite(n) ? n.toFixed(d) : '—'
+const bearing = n => Number.isFinite(n) ? `${compassName(n)} ${Math.round(n)}°` : 'Unavailable'
+function useSource(url, refresh) {
+  const [state, setState] = useState({loading: true})
+  useEffect(() => {
+    let active = true
+    setState({loading: true})
+    cachedFetch(url, refresh > 0).then(value => { if (active) setState(value) })
+      .catch(() => { if (active) setState({error: 'Temporarily unavailable. Try refresh.'}) })
+    return () => { active = false }
+  }, [url, refresh])
+  return state
 }
-const display=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—'
-function Chart({title,unit,rows,state,note,color='var(--accent-strong)'}){
- const valid=rows.filter(r=>Number.isFinite(r.value));const low=Math.min(0,...valid.map(r=>r.value));const high=Math.max(low+1,...valid.map(r=>r.value));
- const points=rows.map((r,i)=>Number.isFinite(r.value)?`${i===0||!Number.isFinite(rows[i-1]?.value)?'M':'L'}${34+i/Math.max(1,rows.length-1)*440},${112-(r.value-low)/(high-low)*87}`:'').join(' ')
- return <section className="iv-chart"><div className="iv-chart-head"><h3>{title}</h3><span>{unit}</span></div>{state.loading?<p className="iv-empty">Loading source…</p>:state.error?<p className="iv-empty">{state.error}</p>:!valid.length?<p className="iv-empty">No data for this day.</p>:<><svg viewBox="0 0 500 145" role="img" aria-label={`${title}, ${display(Math.min(...valid.map(r=>r.value)))} to ${display(Math.max(...valid.map(r=>r.value)))} ${unit}. Hourly values below.`}>{[25,68,112].map((y,i)=><g key={y}><line x1="34" x2="474" y1={y} y2={y} stroke="var(--line)"/><text x="0" y={y+4}>{display(high-(high-low)*i/2)}</text></g>)}<path d={points} fill="none" stroke={color} strokeWidth="3" strokeLinejoin="round"/>{[0,6,12,18,rows.length-1].filter((v,i,a)=>v<rows.length&&a.indexOf(v)===i).map(i=><text key={i} x={34+i/Math.max(1,rows.length-1)*440} y="138" textAnchor="middle">{hourLabel(rows[i].time)}</text>)}</svg><details><summary>Hourly values</summary><div className="iv-table"><table><thead><tr><th>Pacific time</th><th>{unit}</th></tr></thead><tbody>{rows.map(r=><tr key={r.time}><td>{hourLabel(r.time)}</td><td>{display(r.value)}</td></tr>)}</tbody></table></div></details></>}<p className="iv-note">{note}{state.fetched&&<> · Fetched {new Intl.DateTimeFormat('en-US',{timeZone:ZONE,hour:'numeric',minute:'2-digit'}).format(state.fetched)} PT{state.cached?' · cached':''}</>}</p></section>
+
+function Chart({title, unit, series, state, time}) {
+  const rows = series.flatMap(s => s.rows).filter(r => Number.isFinite(r.value))
+  const low = Math.min(0, ...rows.map(r => r.value)), high = Math.max(low + 1, ...rows.map(r => r.value))
+  const times = [...new Set(series.flatMap(s => s.rows.map(r => r.time)))].sort((a,b) => a-b)
+  const first = times[0], span = (times.at(-1) - first) || 1
+  const x = t => 34 + (t-first)/span*430
+  const y = v => 108 - (v-low)/(high-low)*82
+  return <section className="iv-chart">
+    <div className="iv-chart-head"><h3>{title}</h3><span>{unit}</span></div>
+    {state.loading ? <p className="iv-empty">Loading forecast…</p> : state.error ? <p className="iv-empty" role="status">{state.error}</p> : !rows.length ? <p className="iv-empty">{series.length?'No data for this day.':'Select a swell component above.'}</p> : <>
+      <svg viewBox="0 0 480 138" role="img" aria-label={`${title}. ${series.map(s=>s.name).join(', ')}. Selected ${hourLabel(time)}. Hourly values below.`}>
+        {[26,67,108].map((gy,i) => <g key={gy}><line x1="34" x2="464" y1={gy} y2={gy} className="iv-gridline"/><text x="0" y={gy+4}>{display(high-(high-low)*i/2)}</text></g>)}
+        {series.map(s => <path key={s.id} d={s.rows.map((r,i) => Number.isFinite(r.value) ? `${i===0 || !Number.isFinite(s.rows[i-1]?.value) ? 'M' : 'L'}${x(r.time)},${y(r.value)}` : '').join(' ')} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round"/>)}
+        {time>=first && time<=times.at(-1) && <line className="iv-chart-cursor" x1={x(time)} x2={x(time)} y1="20" y2="111"/>}
+        {[0,6,12,18,times.length-1].filter((v,i,a)=>v>=0 && v<times.length && a.indexOf(v)===i).map(i=><text key={i} x={x(times[i])} y="132" textAnchor="middle">{hourLabel(times[i])}</text>)}
+      </svg>
+      <details><summary>Hourly values</summary><div className="iv-table"><table><thead><tr><th>Pacific</th>{series.map(s=><th key={s.id}>{s.name} ({unit})</th>)}</tr></thead><tbody>{times.map(t=><tr key={t}><td>{hourLabel(t)}</td>{series.map(s=><td key={s.id}>{display(s.rows.find(r=>r.time===t)?.value)}</td>)}</tr>)}</tbody></table></div></details>
+    </>}
+  </section>
 }
-function CoastMap({spot,onSelect}){
- const mapRef=useRef(null)
- const [mapHeight,setMapHeight]=useState(680)
- useEffect(()=>{const observer=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(width>0)setMapHeight(940*height/width)});observer.observe(mapRef.current);return()=>observer.disconnect()},[])
- const z=14,project=projectMap
- const [cx,cy]=project(-119.862,34.408);const left=cx-470,top=cy-Math.min(220,mapHeight*.25);const tiles=[]
- for(let x=Math.floor(left/256);x<Math.ceil((left+940)/256);x++)for(let y=Math.floor(top/256);y<Math.ceil((top+mapHeight)/256);y++)tiles.push(<image key={`${x}-${y}`} href={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} x={x*256-left} y={y*256-top} width="256" height="256"/>)
- return <div className="iv-map" ref={mapRef}><svg viewBox={`0 0 940 ${mapHeight}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="North-up geographic coastline map from Sands to Poles. Select a labeled marker or use the spot menu."><defs><filter id="iv-map-tone"><feColorMatrix type="saturate" values="0.6"/></filter></defs><g filter="url(#iv-map-tone)">{tiles}</g>{SPOTS.map((s,i)=>{const [x,y]=project(s.lon,s.lat);return <g key={s.id} role="button" tabIndex="0" aria-label={`Select ${s.name}`} onClick={()=>onSelect(s)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(s)}}} style={{cursor:'pointer'}} transform={`translate(${x-left},${y-top})`}><circle r="22" fill="transparent"/><circle r={spot.id===s.id?17:12} fill={spot.id===s.id?'var(--accent)':'var(--text)'} stroke="white" strokeWidth="3"/><text textAnchor="middle" y="4" fill={spot.id===s.id?'var(--text)':'white'} fontSize="12" fontWeight="700">{i+1}</text>{spot.id===s.id&&<text className="iv-pin-label" textAnchor="middle" y="-28">{s.name}</text>}</g>})}</svg><div className="iv-compass" aria-label="North is up"><span>N</span><span aria-hidden="true">↑</span></div><a className="iv-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><div className="iv-map-tools"><label htmlFor="iv-spot">Spot</label><select id="iv-spot" value={spot.id} onChange={e=>onSelect(SPOTS.find(s=>s.id===Number(e.target.value)))}>{SPOTS.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><span className="iv-map-hint">Shared coastal forecast</span></div></div>
+
+function CoastMap({spot, onSelect, view, components, wind, time, hidden, state}) {
+  const mapRef = useRef(null)
+  const [{width,height}, setSize] = useState({width:1100,height:800})
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const {width,height} = entry.contentRect
+      if (width > 0) setSize({width,height})
+    })
+    observer.observe(mapRef.current)
+    return () => observer.disconnect()
+  }, [])
+  const mobile = width < 650
+  const [west,cy] = projectMap(-119.895,34.408)
+  const [east] = projectMap(-119.830,34.408)
+  const scale = width/(east-west)
+  const anchorY = mobile ? height*.43 : Math.min(height*.23,185)
+  const project = (lon,lat) => { const [x,y] = projectMap(lon,lat); return [(x-west)*scale,(y-cy)*scale+anchorY] }
+  const coastline = COASTLINE.map(([lon,lat]) => project(lon,lat))
+  const line = coastline.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ')
+  const first=coastline[0], last=coastline.at(-1)
+  const land=`M0,0 L0,${first[1]-35} L${first[0]},${first[1]} ${line.slice(line.indexOf('L'))} L${width},${last[1]-35} L${width},0 Z`
+  const target = project(spot.lon,spot.lat)
+  const flows = state?.loading || state?.error ? [] : view === 'Swell' ? components.filter(c=>!hidden.includes(c.id) && c.height>0 && Number.isFinite(c.direction)) : view==='Wind' && wind.speed>0 && Number.isFinite(wind.direction) ? [{id:'wind',name:'Wind',direction:wind.direction,color:'#347f78'}] : []
+  return <div className="iv-map" ref={mapRef}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Stylized north-up Isla Vista coastline. ${view} directions at ${spot.name}, ${hourLabel(time)} Pacific.`}>
+      <defs>{[...SWELLS,{id:'wind',color:'#347f78'}].map(s=><marker key={s.id} id={`iv-arrow-${s.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill={s.color}/></marker>)}</defs>
+      <rect width={width} height={height} fill="#f3f8fc"/>
+      <path d={land} fill="#fff"/>
+      <path d={line} fill="none" stroke="#d0e0eb" strokeWidth="14" strokeLinejoin="round" opacity=".35"/>
+      <path d={line} fill="none" stroke="#8ca6b8" strokeWidth="1.5" strokeLinejoin="round"/>
+      <text className="iv-land-label" x={width*.52} y={anchorY-50} textAnchor="middle">ISLA VISTA</text>
+      {!mobile && <text className="iv-ocean-label" x={width*.64} y={anchorY+220} textAnchor="middle">SANTA BARBARA CHANNEL</text>}
+      {flows.map(flow => {
+        const index=SWELLS.findIndex(s=>s.id===flow.id)
+        const radians=flow.direction*Math.PI/180, dx=Math.sin(radians), dy=-Math.cos(radians)
+        const maxX=Math.abs(dx)<.001?Infinity:(dx>0?width-24-target[0]:target[0]-24)/Math.abs(dx)
+        const maxY=Math.abs(dy)<.001?Infinity:(dy>0?height-35-target[1]:target[1]-72)/Math.abs(dy)
+        const length=Math.max(22,Math.min((mobile?112:185)-Math.max(0,index)*(mobile?26:38),maxX,maxY))
+        const arrow=incomingArrow(target,flow.direction,length,14)
+        return <g key={flow.id} className="iv-flow" data-component={flow.id} data-spot={spot.id} data-time={time} data-direction={flow.direction} role="img" aria-label={`${flow.name} from ${bearing(flow.direction)}, toward ${spot.name}`}>
+          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth="2.5" markerEnd={`url(#iv-arrow-${flow.id})`}/>
+          <circle cx={arrow.start[0]} cy={arrow.start[1]} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
+          <text x={arrow.start[0]} y={arrow.start[1]+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>
+        </g>
+      })}
+      {SPOTS.map((s,i) => {
+        const [x,y]=project(s.lon,s.lat), selected=spot.id===s.id
+        const labelY=selected?-23:(i===4?20:-17)
+        return <g key={s.id} className={`iv-spot ${selected?'is-selected':''}`} role="button" tabIndex="0" aria-label={`Select ${s.name}`} aria-pressed={selected} onClick={()=>onSelect(s)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(s)}}} transform={`translate(${x},${y})`}>
+          <circle r={mobile?9:20} fill="transparent"/>
+          {selected && <circle r="12" fill="white" fillOpacity=".8" stroke="#397ba5" strokeWidth="1"/>}
+          <circle r={selected?5:3.5} fill={selected?'#226fa5':'#536c7e'}/>
+          {(!mobile || selected) && <text className="iv-pin-label" textAnchor="middle" y={labelY}>{s.name}</text>}
+        </g>
+      })}
+    </svg>
+    <div className="iv-map-tools"><label htmlFor="iv-spot">Spot</label><select id="iv-spot" value={spot.id} onChange={e=>onSelect(SPOTS.find(s=>s.id===Number(e.target.value)))}>{SPOTS.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+    <div className="iv-compass" aria-label="North is up"><span>N</span><span aria-hidden="true">↑</span></div>
+    <div className="iv-map-caption"><span>{view==='Tide'?'Shared coastal tide':`${view==='Swell'?'Offshore swell':'Wind'} approach · ${hourLabel(time)} PT`}</span>{view!=='Tide' && !state?.loading && !flows.length && <small>{state?.error?'Direction data unavailable':view==='Swell'?'No active swell arrows at this hour':'Calm or direction unavailable'}</small>}</div>
+  </div>
 }
-function Observation({id,name,distance,refresh}){
- const url=useMemo(()=>buoyUrl(id),[id,refresh]);const state=useSource(url,refresh)
- const fields=[['Offshore waves','sea_surface_wave_significant_height',3.28084,'ft'],['Peak period','sea_surface_wave_period_at_variance_spectral_density_maximum',1,'s'],['Swell from','sea_surface_wave_from_direction',1,'°'],['Wind','wind_speed',2.23694,'mph'],['Wind from','wind_from_direction',1,'°']]
- return <article className="iv-buoy"><header><span className="iv-eyebrow">NOAA {id} / {distance}</span><h3>{name}</h3></header>{state.loading?<p>Loading observations…</p>:state.error?<p>{state.error}</p>:<dl>{fields.map(([label,key,factor,unit])=>{const metric=latestMetric(state.data,key);const age=metric?(Date.now()-metric.time)/3600000:null;return <div key={key}><dt>{label}</dt><dd>{metric?`${display(metric.value*factor)} ${unit}`:'Unavailable'}<small>{metric?`${new Intl.DateTimeFormat('en-US',{timeZone:ZONE,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(metric.time)} PT${age>3?' · STALE':''}`:'No reading in the last 24h'}</small></dd></div>})}</dl>}<a href={`https://www.ndbc.noaa.gov/station_page.php?station=${id}`} target="_blank" rel="noreferrer">Official station report ↗</a></article>
-}
-const VIEWS = ['Surf', 'Tide', 'Swell', 'Wind', 'Nearby']
 
 export default function SurfPage() {
-  const [spot, setSpot] = useState(SPOTS[0])
-  const [refresh, setRefresh] = useState(0)
-  const [view, setView] = useState('Surf')
-  const [metric, setMetric] = useState('height')
-  const days = useMemo(() => forecastDays(), [refresh])
-  const [day, setDay] = useState(days[0])
-  useEffect(() => {
-    const timer = setInterval(() => setRefresh(n => n + 1), 20 * 60000)
-    return () => clearInterval(timer)
-  }, [])
-  useEffect(() => { if (!days.includes(day)) setDay(days[0]) }, [days, day])
-  const urls = sourceUrls(days)
-  const surf = useSource(urls.surf, refresh)
-  const marine = useSource(urls.marine, refresh)
-  const wind = useSource(urls.wind, refresh)
-  const tide = useSource(urls.tide, refresh)
-  const surfRows = dailyRows((Array.isArray(surf.data) ? surf.data : []).map(r => ({
-    time: r.timestamp, value: numberOrNull(r.size_ft), warnings: r.warnings,
-  })), day)
-  const values = surfRows.filter(r => Number.isFinite(r.value)).map(r => r.value)
-  const warning = surfRows.some(r => r.warnings?.length)
-  const selectSpot = next => setSpot(next)
-  const chooseView = next => { setView(next); setMetric('height') }
-  const models = {
-    Surf: {title: 'Breaking surf', unit: 'ft', rows: surfRows, state: surf, note: 'Spitcast · Sands model used as the shared coastal reference'},
-    Tide: {title: 'Tide', unit: 'ft · MLLW', rows: dailyRows(tideRows(tide.data || {}), day), state: tide, note: 'NOAA Santa Barbara · regional tide reference'},
-    Swell: {title: metric === 'period' ? 'Swell period' : metric === 'direction' ? 'Swell direction' : 'Incoming swell', unit: metric === 'period' ? 'seconds' : metric === 'direction' ? 'degrees true' : 'ft', rows: dailyRows(hourlyRows(marine.data, metric === 'period' ? 'swell_wave_period' : metric === 'direction' ? 'swell_wave_direction' : 'swell_wave_height', metric === 'height' ? 3.28084 : 1), day), state: marine, note: 'Open-Meteo · nearby offshore grid; direction is from'},
-    Wind: {title: metric === 'gusts' ? 'Wind gusts' : metric === 'direction' ? 'Wind direction' : 'Coastal wind', unit: metric === 'direction' ? 'degrees true' : 'mph', rows: dailyRows(hourlyRows(wind.data, metric === 'gusts' ? 'wind_gusts_10m' : metric === 'direction' ? 'wind_direction_10m' : 'wind_speed_10m'), day), state: wind, note: 'Open-Meteo · local wind grid; direction is from'},
-  }
-  const dayLabel = new Date(day + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})
-
+  const [spot,setSpot]=useState(SPOTS[0]), [refresh,setRefresh]=useState(0)
+  const [view,setView]=useState('Swell'), [metric,setMetric]=useState('height')
+  const [hidden,setHidden]=useState([]), [hourIndex,setHourIndex]=useState(12)
+  const days=useMemo(()=>forecastDays(),[refresh]), [day,setDay]=useState(days[0])
+  useEffect(()=>{const timer=setInterval(()=>setRefresh(n=>n+1),20*60000);return()=>clearInterval(timer)},[])
+  useEffect(()=>{if(!days.includes(day))setDay(days[0])},[days,day])
+  const urls=sourceUrls(days), marine=useSource(urls.marine,refresh), windSource=useSource(urls.wind,refresh), tide=useSource(urls.tide,refresh)
+  const hours=useMemo(()=>hoursForDay(day),[day]), selectedIndex=Math.min(hourIndex,hours.length-1), time=hours[selectedIndex]
+  const components=swellComponents(marine.data,time), wind=windAt(windSource.data,time)
+  const chooseView=next=>{setView(next);setMetric('height')}
+  const state=view==='Swell'?marine:view==='Wind'?windSource:tide
+  const series=view==='Swell'?SWELLS.filter(s=>!hidden.includes(s.id)).map(s=>({...s,rows:dailyRows(hourlyRows(marine.data,s.prefix+(metric==='period'?'_period':'_height'),metric==='period'?1:3.28084),day)})):view==='Wind'?[{id:'wind',name:'Wind',color:'#347f78',rows:dailyRows(hourlyRows(windSource.data,'wind_speed_10m'),day)},{id:'gusts',name:'Gusts',color:'#9ebcb5',rows:dailyRows(hourlyRows(windSource.data,'wind_gusts_10m'),day)}]:[{id:'tide',name:'Tide',color:'#226fa5',rows:dailyRows(tideRows(tide.data||{}),day)}]
+  const dayLabel=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
   return <section className="iv-surf section">
-    <header className="iv-header">
-      <div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Sands → Poles</p></div>
-      <button className="iv-refresh button" onClick={() => setRefresh(n => n + 1)} disabled={[surf, marine, wind, tide].some(s => s.loading)} aria-label="Refresh forecast data">↻ <span>Refresh</span></button>
-    </header>
+    <header className="iv-header"><div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Read the coast. Follow the swell.</p></div><button className="iv-refresh button" onClick={()=>setRefresh(n=>n+1)} disabled={[marine,windSource,tide].some(s=>s.loading)} aria-label="Refresh forecast data">↻ <span>Refresh</span></button></header>
     <div className="iv-workspace">
-      <CoastMap spot={spot} onSelect={selectSpot}/>
-      <aside className="iv-forecast-panel" aria-label="Shared Isla Vista forecast">
-        <div className="iv-panel-heading" aria-live="polite">
-          <div><p className="iv-eyebrow">{view === 'Nearby' ? 'CURRENT OBSERVATIONS' : dayLabel}</p><h2>{view === 'Nearby' ? 'Nearby water' : 'Isla Vista'}</h2></div>
-          {view !== 'Nearby' && <div className="iv-height">{values.length ? `${display(Math.min(...values))}–${display(Math.max(...values))}` : '—'}<span> ft</span><small>shared surf estimate</small></div>}
+      <CoastMap spot={spot} onSelect={setSpot} view={view} components={components} wind={wind} time={time} hidden={hidden} state={state}/>
+      <aside className="iv-forecast-panel" data-side={spot.lon>-119.86?'left':'right'} aria-label="Shared coastal forecast">
+        <div className="iv-panel-heading"><div><p className="iv-eyebrow">{dayLabel} · {hourLabel(time)} PT</p><h2>{view==='Tide'?'Coastal tide':spot.name}</h2></div><span className="iv-regional">Regional<br/>forecast</span></div>
+        <div className="iv-view-tabs" role="group" aria-label="Forecast view">{['Swell','Wind','Tide'].map(v=><button key={v} aria-pressed={view===v} onClick={()=>chooseView(v)}>{v}</button>)}</div>
+        <div className="iv-panel-content">
+          {view==='Swell' && <div className="iv-swell-list" aria-label="Individual offshore swells">
+            <div className="iv-swell-columns"><span>Component</span><span>Size</span><span>Period</span><span>From</span></div>
+            {components.map((c,i)=><button className="iv-swell-row" key={c.id} aria-pressed={!hidden.includes(c.id)} aria-label={`${hidden.includes(c.id)?'Show':'Hide'} ${c.name.toLowerCase()} swell`} onClick={()=>setHidden(h=>h.includes(c.id)?h.filter(v=>v!==c.id):[...h,c.id])} style={{'--swell-color':c.color}}><span><b>{i+1}</b>{c.name}</span><span>{display(c.height)}<small> ft</small></span><span>{c.height===0?'—':display(c.period)}<small> s</small></span><span>{c.height>0 && Number.isFinite(c.direction)?`${Math.round(c.direction)}°`:'—'}<small>{c.height===0?'Inactive':compassName(c.direction)}</small></span></button>)}
+            <p className="iv-note">Offshore components · tap a row to show / hide.</p>
+          </div>}
+          {view==='Wind' && <div className="iv-wind-summary"><div><span>Wind</span><strong>{display(wind.speed)} <small>mph</small></strong></div><div><span>Gusts</span><strong>{display(wind.gusts)} <small>mph</small></strong></div><div><span>From</span><strong>{Number.isFinite(wind.direction)?`${Math.round(wind.direction)}°`:'—'} <small>{compassName(wind.direction)}</small></strong></div></div>}
+          {view==='Swell' && <div className="iv-metric-tabs" role="group" aria-label="Swell chart metric">{[['height','Size'],['period','Period']].map(([key,label])=><button key={key} aria-pressed={metric===key} onClick={()=>setMetric(key)}>{label}</button>)}</div>}
+          <Chart title={view==='Swell'?(metric==='period'?'Swell periods':'Individual swells'):view==='Wind'?'Wind & gusts':'Santa Barbara tide'} unit={view==='Swell'?(metric==='period'?'seconds':'ft offshore'):view==='Wind'?'mph':'ft · MLLW'} series={series} state={state} time={time}/>
         </div>
-        <div className="iv-view-tabs" role="group" aria-label="Forecast view">
-          {VIEWS.map(v => <button key={v} aria-pressed={view === v} onClick={() => chooseView(v)}>{v}</button>)}
-        </div>
-        <div className="iv-panel-content" key={view}>
-          {view === 'Nearby' ? <div className="iv-observations">
-            <p className="iv-note">Measured offshore, not breaking surf. Readings are current, regardless of selected day.</p>
-            <Observation id="46053" name="East Santa Barbara" distance="~11 miles offshore" refresh={refresh}/>
-            <Observation id="46054" name="West Santa Barbara" distance="~35 miles west" refresh={refresh}/>
-            <p className="iv-note">No verified live nearby oil-platform feed. Readings older than three hours are marked stale.</p>
-          </div> : <>
-            {(view === 'Swell' || view === 'Wind') && <div className="iv-metric-tabs" role="group" aria-label={`${view} metric`}>
-              {(view === 'Swell' ? [['height','Height'],['period','Period'],['direction','Direction']] : [['height','Speed'],['gusts','Gusts'],['direction','Direction']]).map(([key, label]) => <button key={key} aria-pressed={metric === key} onClick={() => setMetric(key)}>{label}</button>)}
-            </div>}
-            <Chart {...models[view]}/>
-            <p className="iv-status">{days.indexOf(day) > 3 ? 'Long-range outlook · lower confidence' : warning ? 'Limited surf inputs · rough estimate' : 'Forecast, not an observation'}</p>
-          </>}
-        </div>
+        <div className="iv-hour"><label htmlFor="iv-hour">Time <strong>{hourLabel(time)} PT</strong></label><input id="iv-hour" type="range" min="0" max={hours.length-1} value={selectedIndex} aria-valuetext={`${dayLabel}, ${hourLabel(time)} Pacific`} onChange={e=>setHourIndex(Number(e.target.value))}/><div><span>{hourLabel(hours[0])}</span><span>{hourLabel(hours.at(-1))}</span></div></div>
       </aside>
-      <nav className="iv-days" aria-label="Forecast day">{days.map((d, i) => <button key={d} onClick={() => { setDay(d); if(view === 'Nearby') chooseView('Surf') }} aria-pressed={day === d}><span>{i === 0 ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'})}</span><strong>{new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'})}</strong></button>)}</nav>
+      <nav className="iv-days" aria-label="Forecast day">{days.map((d,i)=><button key={d} onClick={()=>setDay(d)} aria-pressed={day===d}><span>{i===0?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'})}</span><strong>{new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</strong></button>)}</nav>
     </div>
-    <footer className="iv-footer"><span>All times Pacific · Forecasts are estimates.</span><details><summary>Sources & notes</summary><p>One forecast is shared across Sands–Poles. Surf uses the Sands model as a reference; actual breaking waves vary by spot. Selecting a marker changes only the map highlight. This is not a calibrated Sands–Poles model. Buoy readings measure offshore conditions, with timestamps per metric. NOAA tides use Santa Barbara as a regional reference.</p><p><a href="https://github.com/jackmullis/spitcast-api-docs">Spitcast</a> · <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> · <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9411340">NOAA CO-OPS</a> · <a href="https://www.cencoos.org/">CeNCOOS / NOAA NDBC</a></p></details></footer>
+    <footer className="iv-footer"><span>North up · All times Pacific{days.indexOf(day)>3?' · Long-range outlook':''}</span><details><summary>Sources & notes</summary><p>Shared regional inputs for Sands–Poles. Swell components use NOAA GFS Wave via Open-Meteo (~25 km grid); component ranks can change with time. Arrows point from the forecast source direction toward your selected spot, not a modeled nearshore path. They do not calculate island shadowing, refraction, or breaking height. Missing components are shown as —, not zero.</p><p>Wind: Open-Meteo coastal forecast. Tide: NOAA Santa Barbara, MLLW. Shoreline is a simplified vector from OpenStreetMap; not for navigation. Forecasts refresh every 20 minutes.</p><p><a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo / NOAA GFS</a> · <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9411340">NOAA tides</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></p></details></footer>
   </section>
 }

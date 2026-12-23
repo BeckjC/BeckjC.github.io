@@ -22,28 +22,46 @@ export async function cachedFetch(url, refresh=false){
  inflight.set(url,promise);try{return await promise}finally{inflight.delete(url)}
 }
 export function sourceUrls(days){
- const [y,m,d]=days[0].split('-').map(Number)
  return {
- surf:`https://api.spitcast.com/api/spot_forecast/${SPOTS[0].id}/${y}/${m}/${d}`,
- marine:'https://marine-api.open-meteo.com/v1/marine?latitude=34.40&longitude=-119.87&hourly=swell_wave_height,swell_wave_period,swell_wave_direction&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
+ marine:'https://marine-api.open-meteo.com/v1/marine?latitude=34.40&longitude=-119.87&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,tertiary_swell_wave_height,tertiary_swell_wave_period,tertiary_swell_wave_direction&models=ncep_gfswave025&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  wind:'https://api.open-meteo.com/v1/forecast?latitude=34.41&longitude=-119.86&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  tide:`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=iv_surf&begin_date=${days[0].replaceAll('-','')}&range=192&datum=MLLW&station=9411340&time_zone=gmt&units=english&interval=h&format=json`,
  }
 }
 export function hourlyRows(data,field,factor=1){const h=data?.hourly;return (h?.time||[]).map((time,i)=>({time,value:numberOrNull(h[field]?.[i])===null?null:Number(h[field][i])*factor}))}
-export function latestMetric(data,field){
- const columns=data?.table?.columnNames||[],index=columns.indexOf(field),ti=columns.indexOf('time')
- if(index<0||ti<0)return null
- const rows=(data.table.rows||[]).filter(r=>numberOrNull(r[index])!==null&&Number.isFinite(Date.parse(r[ti]))).sort((a,b)=>Date.parse(b[ti])-Date.parse(a[ti]))
- return rows.length?{value:Number(rows[0][index]),time:Date.parse(rows[0][ti])}:null
-}
-export function buoyUrl(id,now=Date.now()){
- const since=new Date(Math.floor(now/3600000)*3600000-24*3600000).toISOString()
- return `https://erddap.cencoos.org/erddap/tabledap/wmo_${id}.json?time,wind_speed,wind_from_direction,sea_surface_wave_significant_height,sea_surface_wave_period_at_variance_spectral_density_maximum,sea_surface_wave_from_direction&time%3E=${encodeURIComponent(since)}`
-}
-
 // Unrotated Web Mercator, matching the north-up OpenStreetMap tile grid.
 export function projectMap(lon,lat){
  const scale=256*2**14
  return [(lon+180)/360*scale,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*scale]
+}
+
+export const SWELLS = [
+ {id:'primary',prefix:'swell_wave',name:'Primary',color:'#226fa5'},
+ {id:'secondary',prefix:'secondary_swell_wave',name:'Secondary',color:'#9a632d'},
+ {id:'tertiary',prefix:'tertiary_swell_wave',name:'Tertiary',color:'#7d63ad'},
+]
+export function valueAt(data,field,time){
+ const index=data?.hourly?.time?.indexOf(time)??-1
+ return index<0?null:numberOrNull(data.hourly[field]?.[index])
+}
+export function swellComponents(data,time){
+ return SWELLS.map(s=>({...s,height:valueAt(data,s.prefix+'_height',time)===null?null:valueAt(data,s.prefix+'_height',time)*3.28084,period:valueAt(data,s.prefix+'_period',time),direction:valueAt(data,s.prefix+'_direction',time)}))
+}
+export function windAt(data,time){
+ return {speed:valueAt(data,'wind_speed_10m',time),gusts:valueAt(data,'wind_gusts_10m',time),direction:valueAt(data,'wind_direction_10m',time)}
+}
+export function hoursForDay(day){
+ const start=Date.parse(day+'T00:00:00Z')/1000
+ return Array.from({length:48},(_,i)=>start+i*3600).filter(t=>localDay(new Date(t*1000))===day)
+}
+// Weather bearings describe the source, clockwise from true north. Tail at
+// that bearing; arrowhead near the selected spot. Never reverse to 'from'.
+export function incomingArrow([x,y],from,length=120,gap=12){
+ if(numberOrNull(from)===null)return null
+ const r=from*Math.PI/180,dx=Math.sin(r),dy=-Math.cos(r)
+ return {start:[x+dx*length,y+dy*length],end:[x+dx*gap,y+dy*gap]}
+}
+export function compassName(degrees){
+ if(numberOrNull(degrees)===null)return '—'
+ return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((degrees%360)+360)%360/22.5)%16]
 }

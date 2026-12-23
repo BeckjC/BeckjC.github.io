@@ -1,2 +1,219 @@
-.iv-surf{--ink:#173f38;--muted:#547068;--paper:#f5f4eb;color:var(--ink);background:var(--paper);padding:44px max(24px,calc((100vw - 1380px)/2)) 28px;font-family:Arial,sans-serif}.iv-surf *{box-sizing:border-box}.iv-header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:34px}.iv-eyebrow{font:11px/1.5 ui-monospace,monospace;letter-spacing:2px;font-weight:700}.iv-header h1{font-size:clamp(44px,6vw,82px);letter-spacing:-4px;line-height:.98;margin:16px 0}.iv-header h1 span{display:block;color:#678c79}.iv-intro{max-width:240px;line-height:1.6}.iv-surf button{font:inherit;cursor:pointer;color:inherit}.iv-refresh{border:1px solid #b8c9bb;background:transparent;padding:10px 16px;border-radius:24px}.iv-refresh:disabled{opacity:.5;cursor:wait}.iv-workspace{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:20px}.iv-map{position:relative;min-width:0;background:#b8d5d5;border-radius:6px;overflow:hidden}.iv-map>svg{display:block;width:100%;height:390px;object-fit:cover}.iv-map-badge{position:absolute;top:18px;left:18px;background:#f5f4ebe8;padding:10px;font:11px ui-monospace,monospace;letter-spacing:1px}.iv-map-badge span{display:block;font-size:9px;margin-top:5px}.iv-attribution{position:absolute;right:4px;top:365px;font-size:10px;background:#fff;color:#173f38;padding:3px}.iv-spots{display:flex;flex-wrap:wrap;background:#173f38;padding:10px;gap:5px}.iv-spots button{border:0;border-radius:3px;background:transparent;color:#e8eee5;padding:9px 10px;font-size:12px}.iv-spots button span{opacity:.65;margin-right:6px;font-family:monospace}.iv-spots button[aria-pressed=true]{background:#edff80;color:#173f38}.iv-spot-summary{background:#173f38;color:#f5f4eb;border-radius:6px;padding:26px;display:flex;flex-direction:column;justify-content:center}.iv-spot-summary h2{font-size:32px;letter-spacing:-1px;margin:12px 0}.iv-height{font-size:42px;letter-spacing:-2px;font-weight:600;margin:16px 0}.iv-height span{font-size:20px;font-weight:400}.iv-spot-summary>p:not(.iv-eyebrow){font-size:13px;line-height:1.6}.iv-status{font-size:12px;border-top:1px solid #547068;padding-top:16px;margin-top:12px;color:#edff80}.iv-charts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.iv-chart{padding:20px;background:#ffffffb5;border:1px solid #d9e0d4;border-radius:6px;min-width:0}.iv-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.iv-chart h3{font-size:17px;margin:0 0 20px}.iv-chart-head>span{font:11px monospace;color:var(--muted)}.iv-chart svg{display:block;width:100%;font:11px sans-serif;fill:#547068}.iv-note{font-size:11px;line-height:1.6;opacity:.8;margin:14px 0 0}.iv-chart details{font-size:11px;margin-top:10px}.iv-chart summary{cursor:pointer}.iv-table{max-height:180px;overflow:auto;margin-top:10px}.iv-table table{width:100%;border-collapse:collapse;text-align:left}.iv-table td,.iv-table th{padding:5px;border-bottom:1px solid #ddd}.iv-empty{min-height:105px;display:flex;align-items:center;color:#547068;font-size:13px}.iv-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:24px 0 42px}.iv-days button{border:1px solid #c7d3c6;background:transparent;border-radius:5px;text-align:left;padding:15px 18px;min-height:85px}.iv-days button>span{display:block;font-size:12px;margin-bottom:7px}.iv-days strong{font-size:17px}.iv-days small{display:block;font-size:9px;margin-top:5px}.iv-days button[aria-pressed=true]{background:#173f38;color:#edff80;border-color:#173f38}.iv-surf button:focus-visible,.iv-surf a:focus-visible,.iv-surf summary:focus-visible{outline:3px solid #c57532;outline-offset:3px}.iv-observations{border-top:1px solid #c7d3c6;padding-top:25px}.iv-observations h2{font-size:30px;letter-spacing:-1px;margin:10px 0}.iv-observations>p{font-size:13px;line-height:1.6}.iv-observations #iv-stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.iv-observations a{display:block;border:1px solid #c7d3c6;padding:18px;color:inherit;text-decoration:none;border-radius:4px}.iv-observations a span{display:block;font-size:12px;line-height:1.6;margin-top:10px}.iv-observations a strong{font-size:14px}.iv-footer{margin-top:35px;font-size:11px;line-height:1.7;color:#547068}.iv-footer a{color:inherit}@media(min-width:1500px){.iv-map>svg{height:450px}.iv-attribution{top:425px}}@media(max-width:1000px){.iv-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-workspace{grid-template-columns:minmax(0,2fr) minmax(210px,1fr)}.iv-days button{padding:12px}.iv-header h1{letter-spacing:-2px}}@media(max-width:650px){.iv-surf{padding:28px 16px}.iv-header{align-items:flex-start;margin-bottom:24px}.iv-header h1{font-size:44px}.iv-intro{font-size:11px;max-width:130px}.iv-refresh{padding:7px 10px;font-size:11px!important}.iv-eyebrow{font-size:9px;letter-spacing:1px}.iv-workspace{display:block}.iv-map>svg{height:240px}.iv-attribution{top:217px;font-size:8px}.iv-map-badge{font-size:8px;top:10px;left:10px}.iv-map-badge span{font-size:8px}.iv-spot-summary{margin:14px 0;padding:22px}.iv-spot-summary h2{margin:6px 0}.iv-height{margin:6px 0}.iv-charts{gap:10px}.iv-chart{padding:13px}.iv-chart h3{font-size:14px}.iv-chart-head{display:block}.iv-chart-head>span{display:block;margin:-12px 0 12px}.iv-days{gap:5px;overflow-x:auto;grid-template-columns:repeat(7,minmax(72px,1fr));padding-bottom:8px;margin-bottom:28px}.iv-days button{padding:10px}.iv-days strong{font-size:14px}.iv-observations #iv-stations{grid-template-columns:1fr}.iv-map .iv-spots button{padding:8px;font-size:11px}}
-.iv-buoy,.iv-platform{padding:20px;border:1px solid #c7d3c6;border-radius:5px;background:#ffffff65}.iv-buoy h3,.iv-platform h3{margin:10px 0 16px;font-size:19px;line-height:1.3}.iv-buoy dl{margin:0}.iv-buoy dl>div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #dbe1d6;padding:11px 0}.iv-buoy dt{font-size:12px}.iv-buoy dd{text-align:right;font-size:17px;margin:0}.iv-buoy small{display:block;font-size:9px;color:#547068;margin-top:5px}.iv-platform p{font-size:13px;line-height:1.7}.iv-observations .iv-buoy a,.iv-observations .iv-platform a{padding:10px 0 0;border:0;font-size:12px;text-decoration:underline}.iv-map g[role=button]:focus circle{stroke:#c57532;stroke-width:5px}
+/* Surf uses the same typography, container and design tokens as the main site. */
+.iv-surf {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.iv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.iv-header .section-heading {
+  margin-bottom: 0;
+}
+
+.iv-header .section-heading h1 {
+  letter-spacing: -0.045em;
+}
+
+.iv-header .section-heading p {
+  margin-bottom: 0;
+  max-width: 34rem;
+}
+
+.iv-intro { flex-shrink: 0; }
+.iv-refresh { white-space: nowrap; }
+.iv-refresh:disabled { cursor: wait; }
+
+.iv-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+}
+
+.iv-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+  gap: 1.5rem;
+}
+
+.iv-map {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #f7fbff;
+}
+
+.iv-map > svg {
+  display: block;
+  width: 100%;
+  height: 370px;
+}
+
+.iv-map-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: rgba(255,255,255,0.94);
+  padding: 0.65rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.03em;
+}
+
+.iv-map-badge span { display: block; margin-top: 0.2rem; }
+.iv-attribution {
+  position: absolute;
+  top: 346px;
+  right: 6px;
+  padding: 3px;
+  background: white;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.iv-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.7rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.iv-spots button {
+  padding: 0.6rem 0.65rem;
+  min-height: 40px;
+  font-size: 0.75rem;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.iv-spots button span { margin-right: 0.4rem; font-size: 0.65rem; }
+.iv-spots button[aria-pressed=true] {
+  border-color: var(--accent-strong);
+  color: var(--text);
+  background: #f0f7fd;
+}
+
+.iv-spot-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem;
+  border-top: 2px solid var(--accent);
+  background: linear-gradient(150deg, #f0f7fd, #fff 85%);
+}
+
+.iv-spot-summary h2 {
+  margin: 0.75rem 0;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.iv-height {
+  margin: 0.5rem 0;
+  font-size: clamp(2.4rem, 3.8vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.iv-height span { font-size: 1.1rem; font-weight: 400; letter-spacing: 0; }
+.iv-spot-summary > p:not(.iv-eyebrow) { font-size: 0.8rem; line-height: 1.7; color: var(--muted); }
+.iv-status { margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.75rem; line-height: 1.6; }
+
+.iv-charts {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 1.5rem;
+}
+
+.iv-chart { min-width: 0; padding: 1.25rem 0.25rem; border-top: 1px solid var(--line); }
+.iv-chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.iv-chart h3 { margin: 0 0 1.25rem; font-size: 1rem; font-weight: 600; }
+.iv-chart-head > span { font-size: 0.65rem; color: var(--muted); white-space: nowrap; }
+.iv-chart svg { display: block; width: 100%; font: 11px ui-sans-serif, system-ui, sans-serif; fill: var(--muted); }
+.iv-note { margin: 0.85rem 0 0; color: var(--muted); font-size: 0.7rem; line-height: 1.7; }
+.iv-chart details { font-size: 0.75rem; margin-top: 0.75rem; }
+.iv-chart summary { cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+.iv-table { max-height: 180px; overflow: auto; margin-top: 0.75rem; }
+.iv-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.iv-table td, .iv-table th { padding: 0.35rem; border-bottom: 1px solid var(--line); }
+.iv-empty { min-height: 105px; display: flex; align-items: center; color: var(--muted); font-size: 0.8rem; }
+
+.iv-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 0.5rem;
+  margin: 1.5rem 0 3rem;
+}
+
+.iv-days button {
+  min-height: 86px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.iv-days button > span { display: block; margin-bottom: 0.45rem; font-size: 0.75rem; color: var(--muted); }
+.iv-days strong { font-size: 1rem; font-weight: 600; }
+.iv-days small { display: block; margin-top: 0.3rem; font-size: 0.6rem; color: var(--muted); }
+.iv-days button[aria-pressed=true] { border-color: var(--accent-strong); background: linear-gradient(90deg, rgba(139,188,232,0.25),rgba(94,164,223,0.42)); }
+.iv-days button:hover, .iv-spots button:hover { border-color: var(--accent-strong); }
+.iv-surf :is(button,a,summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.iv-map g[role=button]:focus circle { stroke: var(--accent-strong); stroke-width: 5px; }
+
+.iv-observations { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.iv-observations h2 { margin: 0.65rem 0; font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.03em; }
+.iv-observations > p { font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
+.iv-observations #iv-stations { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; margin: 1.5rem 0; }
+.iv-buoy, .iv-platform { min-width: 0; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.iv-buoy h3, .iv-platform h3 { margin: 0.65rem 0 1rem; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+.iv-buoy dl { margin: 0; }
+.iv-buoy dl > div { display: flex; justify-content: space-between; gap: 0.65rem; padding: 0.7rem 0; border-top: 1px solid #eeeeee; }
+.iv-buoy dt { font-size: 0.75rem; color: var(--muted); }
+.iv-buoy dd { margin: 0; text-align: right; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.iv-buoy small { display: block; margin-top: 0.3rem; color: var(--muted); font-size: 0.6rem; }
+.iv-platform p { font-size: 0.8rem; line-height: 1.7; color: var(--muted); }
+.iv-observations a { display: inline-block; padding: 0.65rem 0; font-size: 0.75rem; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+.iv-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.7rem; line-height: 1.7; }
+.iv-footer a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.2em; }
+
+@media (max-width: 1000px) {
+  .iv-workspace { grid-template-columns: minmax(0,2fr) minmax(210px,1fr); }
+  .iv-charts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .iv-days button { padding: 0.75rem; }
+}
+
+@media (max-width: 650px) {
+  .iv-header { display: block; margin-bottom: 1.5rem; }
+  .iv-intro { margin-top: 1.25rem; }
+  .iv-workspace { display: block; }
+  .iv-map { border-radius: 20px; }
+  .iv-map > svg { height: 240px; }
+  .iv-attribution { top: 217px; font-size: 8px; }
+  .iv-map-badge { top: 0.6rem; left: 0.6rem; padding: 0.5rem; font-size: 8px; }
+  .iv-spots { gap: 0.2rem; padding: 0.5rem; }
+  .iv-spots button { padding: 0.5rem; font-size: 0.7rem; }
+  .iv-spot-summary { margin: 1.5rem 0; padding: 1.25rem; }
+  .iv-charts { gap: 1rem; }
+  .iv-chart { padding: 1rem 0; }
+  .iv-chart-head { display: block; }
+  .iv-chart-head > span { display: block; margin: -0.8rem 0 0.8rem; }
+  .iv-days { grid-template-columns: repeat(7,minmax(72px,1fr)); gap: 0.35rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 2rem; }
+  .iv-days button { padding: 0.65rem; }
+  .iv-days strong { font-size: 0.85rem; }
+  .iv-observations #iv-stations { grid-template-columns: 1fr; }
+}

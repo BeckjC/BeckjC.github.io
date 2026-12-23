@@ -13,8 +13,10 @@
 .iv-map-tools { position: absolute; top: 20px; left: 20px; display: flex; align-items: center; gap: .75rem; background: #ffffffed; padding: .5rem .8rem; border: 1px solid #dce6ed; border-radius: 7px; }
 .iv-map-tools label { color: var(--muted); font-size: .7rem; }
 .iv-map-tools select { border: 0; background: transparent; color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; max-width: 165px; min-height: 30px; }
-.iv-compass { position: absolute; top: 22px; right: 24px; display: grid; justify-items: center; gap: 4px; color: #536c7e; font-size: 10px; font-weight: 600; line-height: 1; pointer-events: none; }
-.iv-compass span:last-child { font-size: 28px; font-weight: 400; }
+.iv-compass { position: absolute; top: 22px; right: 24px; width: 96px; height: 96px; pointer-events: none; }
+.iv-compass svg { display: block; width: 100%; height: 100%; }
+.iv-compass-cardinals { font: 10px Georgia, serif; fill: #536f83; }
+.iv-compass-north { fill: #226fa5; font-weight: 700; }
 .iv-map-caption { position: absolute; left: 22px; bottom: 108px; display: grid; gap: 5px; color: #718797; font-size: .65rem; pointer-events: none; }
 .iv-map-caption small { font-size: .6rem; }
 .iv-forecast-panel { position: absolute; bottom: 112px; width: 390px; border: 1px solid #dbe5ec; border-radius: 14px; background: #fffffffa; box-shadow: 0 10px 32px #254c6810; overflow: hidden; }
@@ -81,7 +83,7 @@
   .iv-hour { border-top: 0; border-bottom: 1px solid #edf1f4; padding: .75rem 1rem .6rem; }
   .iv-map-tools { top: 12px; left: 12px; padding: .3rem .6rem; }
   .iv-map-tools select { font-size: .8rem; }
-  .iv-compass { top: 17px; right: 18px; }
+  .iv-compass { top: 10px; right: 12px; width: 76px; height: 76px; }
   .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 14px; right: auto; bottom: 15px; font-size: .6rem; }
   .iv-forecast-panel, .iv-forecast-panel[data-side=right], .iv-forecast-panel[data-side=left] { position: relative; left: auto; right: auto; bottom: auto; width: calc(100% - 28px); margin: 0 14px 14px; border: 1px solid #d7e4ed; border-radius: 14px; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
   .iv-panel-heading { padding: .9rem 1rem .7rem; }
@@ -100,7 +102,7 @@
   .site-shell--surf .iv-surf { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; padding: 0; }
   .iv-surf .iv-workspace { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
   .iv-map-tools { top: 168px; left: 28px; border: 1px solid #dae6ee; box-shadow: 0 3px 18px #284f6908; }
-  .iv-compass { top: 98px; right: 28px; }
+  .iv-compass { top: 70px; right: 28px; width: 76px; height: 76px; }
   .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 28px; right: auto; bottom: 115px; }
   .iv-forecast-panel, .iv-forecast-panel[data-side=left], .iv-forecast-panel[data-side=right] { left: auto; right: 28px; bottom: 112px; width: 350px; max-height: calc(100dvh - 260px); display: flex; flex-direction: column; border-color: #d7e4ed; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
   .iv-panel-heading { padding: .65rem .9rem .4rem; flex: none; }

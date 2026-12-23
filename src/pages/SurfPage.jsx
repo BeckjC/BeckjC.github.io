@@ -102,7 +102,18 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
       })}
     </svg>
     <div className="iv-map-tools"><label htmlFor="iv-spot">Spot</label><select id="iv-spot" value={spot.id} onChange={e=>onSelect(SPOTS.find(s=>s.id===Number(e.target.value)))}>{SPOTS.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
-    <div className="iv-compass" aria-label="North is up"><span>N</span><span aria-hidden="true">↑</span></div>
+    <div className="iv-compass">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Compass rose. North is up.">
+        <circle cx="60" cy="60" r="44" fill="#ffffff" fillOpacity=".72"/>
+        <circle cx="60" cy="60" r="41" fill="none" stroke="#a6bdcc" strokeWidth=".65"/>
+        <circle cx="60" cy="60" r="34" fill="none" stroke="#c5d6e1" strokeWidth=".5"/>
+        {Array.from({length:32},(_,i)=><line key={i} x1="60" y1="19" x2="60" y2={i%4===0?24:21.5} stroke="#8ca6b8" strokeWidth={i%4===0?.85:.55} transform={`rotate(${i*11.25} 60 60)`}/>)}
+        {[45,135,225,315,0,90,180,270].map(angle=><g key={angle} transform={`rotate(${angle} 60 60)`}><path d={`M60,${angle%90===0?25:33} L60,60 L53,53 Z`} fill={angle===0?'#226fa5':angle%90===0?'#536f83':'#93adbf'}/><path d={`M60,${angle%90===0?25:33} L67,53 L60,60 Z`} fill={angle===0?'#a9ccdf':'#e1ebf2'} stroke="#8ca6b8" strokeWidth=".45"/></g>)}
+        <circle cx="60" cy="60" r="4" fill="#f7fbfd" stroke="#536f83" strokeWidth=".8"/>
+        <circle cx="60" cy="60" r="1.5" fill="#226fa5"/>
+        <g className="iv-compass-cardinals" textAnchor="middle"><text x="60" y="13" className="iv-compass-north">N</text><text x="111" y="64">E</text><text x="60" y="116">S</text><text x="9" y="64">W</text></g>
+      </svg>
+    </div>
     <div className="iv-map-caption"><span>{view==='Tide'?'Shared coastal tide':`${view==='Swell'?'Offshore swell':'Wind'} approach · ${hourLabel(time)} PT`}</span>{view!=='Tide' && !state?.loading && !flows.length && <small>{state?.error?'Direction data unavailable':view==='Swell'?'No active swell arrows at this hour':'Calm or direction unavailable'}</small>}</div>
   </div>
 }

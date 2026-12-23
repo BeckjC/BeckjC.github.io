@@ -5,6 +5,7 @@
 Canonical site: https://beckcherry.com
 
 ## Important URLs
+- https://beckcherry.com/surf
 - https://beckcherry.com/
 - https://beckcherry.com/sites
 - https://beckcherry.com/sign-me-up

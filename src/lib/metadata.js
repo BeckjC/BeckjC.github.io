@@ -16,6 +16,7 @@ export function getMetadataForRoute(route, entry) {
   const canonicalUrl = `${SITE_URL}${canonicalPath}`
 
   const pageMetadata = {
+    [pageKeys.surf]: { title: 'Isla Vista Surf — Sands to Poles', description: 'A local surf field guide: seven-day spot forecasts, swell, wind, tides and nearby observations for Isla Vista.', type: 'website' },
     [pageKeys.home]: {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,

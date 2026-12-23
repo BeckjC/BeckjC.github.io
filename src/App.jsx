@@ -15,6 +15,8 @@ import RecipesPage from './pages/RecipesPage.jsx'
 import ServicesPage from './pages/ServicesPage.jsx'
 import SitesSignupPage from './pages/SitesSignupPage.jsx'
 
+const SurfPage = lazy(() => import('./pages/SurfPage.jsx'))
+
 const AdventuresPage = lazy(() => import('./AdventuresPage.jsx'))
 
 function canHandleClientNavigation(event) {
@@ -216,6 +218,7 @@ function App() {
       </header>
 
       <main id="top">
+        {route.page === pageKeys.surf && <Suspense fallback={<LoadingPage />}><SurfPage /></Suspense>}
         {route.page === pageKeys.home && <HomePage />}
         {route.page === pageKeys.services && <ServicesPage />}
         {route.page === pageKeys.siteSignup && <SitesSignupPage />}

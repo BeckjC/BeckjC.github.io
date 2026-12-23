@@ -8,6 +8,7 @@ export const YOUTUBE_URL = 'https://www.youtube.com/channel/UCPQhzI658eyysG0UwP9
 
 export const pageKeys = {
   home: 'home',
+  surf: 'surf',
   services: 'sites',
   siteSignup: 'sign-me-up',
   adventures: 'becks-adventures',
@@ -23,6 +24,7 @@ export const legacyHashAliases = {
 }
 
 export const navItems = [
+  { key: pageKeys.surf, label: 'IV Surf' },
   { key: pageKeys.home, label: 'Home' },
   { key: pageKeys.services, label: '$10 Sites' },
   { key: pageKeys.adventures, label: 'Beck’s Adventures' },
@@ -33,6 +35,7 @@ export const navItems = [
 ]
 
 export const siteSections = [
+  { key: pageKeys.surf, label: 'IV Surf', path: '/surf' },
   { key: pageKeys.home, label: 'Home', path: '/' },
   { key: pageKeys.services, label: 'Sites', path: '/sites' },
   { key: pageKeys.siteSignup, label: 'Sign me up', path: '/sign-me-up' },

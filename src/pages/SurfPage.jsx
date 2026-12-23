@@ -77,10 +77,12 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
         const maxY=Math.abs(dy)<.001?Infinity:(dy>0?height-35-target[1]:target[1]-72)/Math.abs(dy)
         const length=Math.max(22,Math.min((mobile?112:185)-Math.max(0,index)*(mobile?26:38),maxX,maxY))
         const arrow=incomingArrow(target,flow.direction,length,14)
+        const badgeY=arrow.start[1]+(mobile && index===0?-12:mobile && index===1?12:0)
         return <g key={flow.id} className="iv-flow" data-component={flow.id} data-spot={spot.id} data-time={time} data-direction={flow.direction} role="img" aria-label={`${flow.name} from ${bearing(flow.direction)}, toward ${spot.name}`}>
           <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth="2.5" markerEnd={`url(#iv-arrow-${flow.id})`}/>
-          <circle cx={arrow.start[0]} cy={arrow.start[1]} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
-          <text x={arrow.start[0]} y={arrow.start[1]+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>
+          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.start[0]} y2={badgeY} stroke={flow.color} strokeWidth="1" opacity=".65"/>
+          <circle cx={arrow.start[0]} cy={badgeY} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
+          <text x={arrow.start[0]} y={badgeY+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>
         </g>
       })}
       {SPOTS.map((s,i) => {

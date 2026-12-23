@@ -1,0 +1,10 @@
+# Private project continuity and local-only verification are not deployment inputs.
+/STATUS.md
+/DECISIONS.md
+/TASKS.md
+/OKRs.md
+/MANIFEST.md
+/summary.md
+/PRD-*.md
+/.env*
+/tests/

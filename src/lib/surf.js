@@ -21,10 +21,10 @@ export async function cachedFetch(url, refresh=false){
  const promise=(async()=>{const response=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error('Source unavailable ('+response.status+')');const data=await response.json();if(data.error)throw new Error('Source returned an error');const value={data,fetched:Date.now()};try{localStorage.setItem(key,JSON.stringify(value))}catch{}return value})()
  inflight.set(url,promise);try{return await promise}finally{inflight.delete(url)}
 }
-export function sourceUrls(spot,days){
+export function sourceUrls(days){
  const [y,m,d]=days[0].split('-').map(Number)
  return {
- surf:`https://api.spitcast.com/api/spot_forecast/${spot.id}/${y}/${m}/${d}`,
+ surf:`https://api.spitcast.com/api/spot_forecast/${SPOTS[0].id}/${y}/${m}/${d}`,
  marine:'https://marine-api.open-meteo.com/v1/marine?latitude=34.40&longitude=-119.87&hourly=swell_wave_height,swell_wave_period,swell_wave_direction&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  wind:'https://api.open-meteo.com/v1/forecast?latitude=34.41&longitude=-119.86&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  tide:`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=iv_surf&begin_date=${days[0].replaceAll('-','')}&range=192&datum=MLLW&station=9411340&time_zone=gmt&units=english&interval=h&format=json`,
@@ -40,4 +40,10 @@ export function latestMetric(data,field){
 export function buoyUrl(id,now=Date.now()){
  const since=new Date(Math.floor(now/3600000)*3600000-24*3600000).toISOString()
  return `https://erddap.cencoos.org/erddap/tabledap/wmo_${id}.json?time,wind_speed,wind_from_direction,sea_surface_wave_significant_height,sea_surface_wave_period_at_variance_spectral_density_maximum,sea_surface_wave_from_direction&time%3E=${encodeURIComponent(since)}`
+}
+
+// Unrotated Web Mercator, matching the north-up OpenStreetMap tile grid.
+export function projectMap(lon,lat){
+ const scale=256*2**14
+ return [(lon+180)/360*scale,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*scale]
 }

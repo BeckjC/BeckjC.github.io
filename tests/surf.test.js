@@ -29,7 +29,7 @@ test('surf deep link and metadata resolve independently of home',()=>{
  assert.match(getMetadataForRoute({page:'surf',canonicalPath:'/surf'}).title,/Isla Vista Surf/)
 })
 test('data sources keep UTC tides and Pacific modeled timestamps explicit',()=>{
- const urls=sourceUrls(SPOTS[0],forecastDays(new Date('2026-12-23T05:00:00Z')))
+ const urls=sourceUrls(forecastDays(new Date('2026-12-23T05:00:00Z')))
  assert.match(urls.surf,/182\/2026\/12\/22$/)
  assert.equal(new URL(urls.tide).searchParams.get('time_zone'),'gmt')
  assert.equal(new URL(urls.marine).searchParams.get('timeformat'),'unixtime')
@@ -44,4 +44,16 @@ test('cached requests deduplicate, recover after failures, and do not cache erro
  globalThis.fetch=async()=>({ok:false,status:503});await assert.rejects(cachedFetch('failure'));assert.equal(values.has('iv-surf-v1:failure'),false)
  globalThis.fetch=async()=>({ok:true,json:async()=>({value:2})});assert.equal((await cachedFetch('failure')).data.value,2)
  }finally{globalThis.fetch=originalFetch;globalThis.localStorage=originalStorage}
+})
+
+import { projectMap } from '../src/lib/surf.js'
+test('regional source set is independent of selected map marker',()=>{
+ const days=forecastDays(new Date('2026-12-23T12:00:00Z'))
+ for(const spot of SPOTS) assert.deepEqual(sourceUrls(days,spot),sourceUrls(days))
+ assert.match(sourceUrls(days).surf,/182\/2026\/12\/23$/)
+})
+test('map projection puts geographic north up and east right',()=>{
+ const [x,y]=projectMap(-119.86,34.4)
+ assert.ok(projectMap(-119.86,34.41)[1]<y)
+ assert.ok(projectMap(-119.85,34.4)[0]>x)
 })

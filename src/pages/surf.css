@@ -2,7 +2,6 @@
 .iv-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .iv-header h1 { margin: 0; font-size: clamp(1.5rem,3vw,2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
 .iv-header p { margin: .4rem 0 0; font-size: .75rem; color: var(--muted); }
-.iv-refresh { gap: .4rem; font-size: .8rem; min-height: 38px; }
 .iv-workspace { position: relative; isolation: isolate; height: 900px; border: 1px solid var(--line); border-radius: 22px; background: #f3f8fc; overflow: hidden; }
 .iv-map { position: absolute; inset: 0; }
 .iv-map > svg { display: block; width: 100%; height: 100%; }
@@ -83,7 +82,6 @@
   .iv-header { margin-bottom: .75rem; }
   .iv-header h1 { font-size: 1.45rem; }
   .iv-header p { font-size: .65rem; }
-  .iv-refresh { min-height: 36px; padding: 0 .6rem; }
   .iv-workspace { height: auto; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; border: 0; border-radius: 0; background: linear-gradient(#f7fbfd,#eaf3fa); }
   .iv-map { position: relative; height: 310px; }
   .iv-map-tools { top: 12px; left: 12px; padding: .3rem .6rem; }
@@ -108,7 +106,6 @@
   .iv-surf .iv-header { position: absolute; z-index: 3; top: 90px; left: 28px; right: 28px; margin: 0; pointer-events: none; }
   .iv-header h1 { font-size: 1.6rem; }
   .iv-header p { font-size: .65rem; }
-  .iv-header .iv-refresh { pointer-events: auto; margin-right: 40px; background: #ffffffb0; }
   .iv-surf .iv-workspace { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
   .iv-map-tools { top: 168px; left: 28px; border: 1px solid #dae6ee; box-shadow: 0 3px 18px #284f6908; }
   .iv-compass { top: 98px; right: 28px; }
@@ -132,3 +129,14 @@
 .iv-flow-current { stroke-dasharray: 2 19; animation: iv-current 3s linear infinite; opacity: .7; }
 @keyframes iv-current { to { stroke-dashoffset: -42; } }
 @media (prefers-reduced-motion: reduce) { .iv-flow-current { animation: none; } }
+
+.iv-tide-events { margin-top: .8rem; border-top: 1px solid #e5edf3; padding-top: .65rem; }
+.iv-tide-events h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .5rem; font-size: .72rem; font-weight: 500; }
+.iv-tide-events h3 span { color: var(--muted); font-size: .6rem; font-weight: 400; }
+.iv-tide-events ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.iv-tide-events li { display: grid; grid-template-columns: 1fr auto; gap: .3rem; padding: .6rem; background: #f2f7fb; border-radius: 7px; }
+.iv-tide-kind { grid-column: 1 / -1; font-size: .6rem; color: #226fa5; }
+.iv-tide-events li[data-type=L] .iv-tide-kind { color: #537a79; }
+.iv-tide-events time { font-size: .7rem; font-weight: 500; }
+.iv-tide-events strong { font-size: .7rem; font-weight: 500; }
+.iv-tide-events small { font-size: .55rem; color: var(--muted); }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SPOTS, SWELLS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, swellComponents, windAt, hoursForDay, incomingArrow, compassName } from '../lib/surf.js'
+import { SPOTS, SWELLS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, swellComponents, windAt, hoursForDay, incomingArrow, compassName, tideEvents, spacedArrow } from '../lib/surf.js'
 import { COASTLINE } from '../lib/iv-coastline.js'
 import './surf.css'
 
@@ -11,13 +11,13 @@ function useSource(url, refresh) {
     let active = true
     setState({loading: true})
     cachedFetch(url, refresh > 0).then(value => { if (active) setState(value) })
-      .catch(() => { if (active) setState({error: 'Temporarily unavailable. Try refresh.'}) })
+      .catch(() => { if (active) setState({error: 'Temporarily unavailable. Please try again later.'}) })
     return () => { active = false }
   }, [url, refresh])
   return state
 }
 
-function Chart({title, unit, series, state, time}) {
+function Chart({title, unit, series, state, time, showHourly = true}) {
   const rows = series.flatMap(s => s.rows).filter(r => Number.isFinite(r.value))
   const low = Math.min(0, ...rows.map(r => r.value)), high = Math.max(low + 1, ...rows.map(r => r.value))
   const times = [...new Set(series.flatMap(s => s.rows.map(r => r.time)))].sort((a,b) => a-b)
@@ -27,13 +27,13 @@ function Chart({title, unit, series, state, time}) {
   return <section className="iv-chart">
     <div className="iv-chart-head"><h3>{title}</h3><span>{unit}</span></div>
     {state.loading ? <p className="iv-empty">Loading forecast…</p> : state.error ? <p className="iv-empty" role="status">{state.error}</p> : !rows.length ? <p className="iv-empty">{series.length?'No data for this day.':'Select a swell component above.'}</p> : <>
-      <svg viewBox="0 0 480 138" role="img" aria-label={`${title}. ${series.map(s=>s.name).join(', ')}. Selected ${hourLabel(time)}. Hourly values below.`}>
+      <svg viewBox="0 0 480 138" role="img" aria-label={`${title}. ${series.map(s=>s.name).join(', ')}. Selected ${hourLabel(time)}. ${showHourly?'Hourly values below.':''}`}>
         {[26,67,108].map((gy,i) => <g key={gy}><line x1="34" x2="464" y1={gy} y2={gy} className="iv-gridline"/><text x="0" y={gy+4}>{display(high-(high-low)*i/2)}</text></g>)}
         {series.map(s => <path key={s.id} d={s.rows.map((r,i) => Number.isFinite(r.value) ? `${i===0 || !Number.isFinite(s.rows[i-1]?.value) ? 'M' : 'L'}${x(r.time)},${y(r.value)}` : '').join(' ')} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinecap="round"/>)}
         {time>=first && time<=times.at(-1) && <line className="iv-chart-cursor" x1={x(time)} x2={x(time)} y1="20" y2="111"/>}
         {[0,6,12,18,times.length-1].filter((v,i,a)=>v>=0 && v<times.length && a.indexOf(v)===i).map(i=><text key={i} x={x(times[i])} y="132" textAnchor="middle">{hourLabel(times[i])}</text>)}
       </svg>
-      <details><summary>Hourly values</summary><div className="iv-table"><table><thead><tr><th>Pacific</th>{series.map(s=><th key={s.id}>{s.name} ({unit})</th>)}</tr></thead><tbody>{times.map(t=><tr key={t}><td>{hourLabel(t)}</td>{series.map(s=><td key={s.id}>{display(s.rows.find(r=>r.time===t)?.value)}</td>)}</tr>)}</tbody></table></div></details>
+      {showHourly && <details><summary>Hourly values</summary><div className="iv-table"><table><thead><tr><th>Pacific</th>{series.map(s=><th key={s.id}>{s.name} ({unit})</th>)}</tr></thead><tbody>{times.map(t=><tr key={t}><td>{hourLabel(t)}</td>{series.map(s=><td key={s.id}>{display(s.rows.find(r=>r.time===t)?.value)}</td>)}</tr>)}</tbody></table></div></details>}
     </>}
   </section>
 }
@@ -62,6 +62,7 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
   const land=`${line} L${width+20},-20 L-20,-20 Z`
   const target = project(spot.lon,spot.lat)
   const flows = state?.loading || state?.error ? [] : view === 'Swell' ? components.filter(c=>!hidden.includes(c.id) && c.height>0 && Number.isFinite(c.direction)) : view==='Wind' && wind.speed>0 && Number.isFinite(wind.direction) ? [{id:'wind',name:'Wind',direction:wind.direction,color:'#347f78'}] : []
+  const tails=[]
   return <div className="iv-map" ref={mapRef}>
     <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Stylized north-up Isla Vista coastline. ${view} directions at ${spot.name}, ${hourLabel(time)} Pacific.`}>
       <defs><linearGradient id="iv-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7fbfd"/><stop offset="1" stopColor="#eaf3fa"/></linearGradient>{[...SWELLS,{id:'wind',color:'#347f78'}].map(s=><marker key={s.id} id={`iv-arrow-${s.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill={s.color}/></marker>)}</defs>
@@ -74,17 +75,17 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
       {flows.map(flow => {
         const index=SWELLS.findIndex(s=>s.id===flow.id)
         const radians=flow.direction*Math.PI/180, dx=Math.sin(radians), dy=-Math.cos(radians)
-        const maxX=Math.abs(dx)<.001?Infinity:(dx>0?width-24-target[0]:target[0]-24)/Math.abs(dx)
+        const maxX=Math.abs(dx)<.001?Infinity:(dx>0?width-12-target[0]:target[0]-12)/Math.abs(dx)
         const maxY=Math.abs(dy)<.001?Infinity:(dy>0?height-35-target[1]:target[1]-72)/Math.abs(dy)
         const length=Math.max(22,Math.min((mobile?112:185)-Math.max(0,index)*(mobile?26:38),maxX,maxY))
-        const arrow=incomingArrow(target,flow.direction,length,14)
-        const badgeY=arrow.start[1]+(mobile && index===0?-12:mobile && index===1?12:0)
+        const arrow=mobile?spacedArrow(target,flow.direction,Math.max(14,Math.min(112,maxX,maxY)),tails):incomingArrow(target,flow.direction,length,14)
+        tails.push(arrow.start)
+        const badgeY=arrow.start[1]
         return <g key={flow.id} className="iv-flow" data-component={flow.id} data-spot={spot.id} data-time={time} data-direction={flow.direction} role="img" aria-label={`${flow.name} from ${bearing(flow.direction)}, toward ${spot.name}`}>
           <defs><linearGradient id={`iv-trail-${flow.id}`} gradientUnits="userSpaceOnUse" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]}><stop offset="0" stopColor={flow.color} stopOpacity=".12"/><stop offset=".6" stopColor={flow.color} stopOpacity=".75"/><stop offset="1" stopColor={flow.color}/></linearGradient></defs>
           {<line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth={mobile?9:12} opacity=".08" strokeLinecap="round"/>}
           <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={`url(#iv-trail-${flow.id})`} strokeWidth={mobile?3:4} strokeLinecap="round" markerEnd={`url(#iv-arrow-${flow.id})`}/>
           {<line className="iv-flow-current" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke="white" strokeWidth="1.5" strokeLinecap="round"/>}
-          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.start[0]} y2={badgeY} stroke={flow.color} strokeWidth="1" opacity=".65"/>
           <circle cx={arrow.start[0]} cy={badgeY} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
           <text x={arrow.start[0]} y={badgeY+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>
         </g>
@@ -113,15 +114,16 @@ export default function SurfPage() {
   const days=useMemo(()=>forecastDays(),[refresh]), [day,setDay]=useState(days[0])
   useEffect(()=>{const timer=setInterval(()=>setRefresh(n=>n+1),20*60000);return()=>clearInterval(timer)},[])
   useEffect(()=>{if(!days.includes(day))setDay(days[0])},[days,day])
-  const urls=sourceUrls(days), marine=useSource(urls.marine,refresh), windSource=useSource(urls.wind,refresh), tide=useSource(urls.tide,refresh)
+  const urls=sourceUrls(days), marine=useSource(urls.marine,refresh), windSource=useSource(urls.wind,refresh), tide=useSource(urls.tide,refresh), extremes=useSource(urls.tideExtremes,refresh)
   const hours=useMemo(()=>hoursForDay(day),[day]), selectedIndex=Math.min(hourIndex,hours.length-1), time=hours[selectedIndex]
   const components=swellComponents(marine.data,time), wind=windAt(windSource.data,time)
   const chooseView=next=>{setView(next);setMetric('height')}
   const state=view==='Swell'?marine:view==='Wind'?windSource:tide
   const series=view==='Swell'?SWELLS.filter(s=>!hidden.includes(s.id)).map(s=>({...s,rows:dailyRows(hourlyRows(marine.data,s.prefix+(metric==='period'?'_period':'_height'),metric==='period'?1:3.28084),day)})):view==='Wind'?[{id:'wind',name:'Wind',color:'#347f78',rows:dailyRows(hourlyRows(windSource.data,'wind_speed_10m'),day)},{id:'gusts',name:'Gusts',color:'#9ebcb5',rows:dailyRows(hourlyRows(windSource.data,'wind_gusts_10m'),day)}]:[{id:'tide',name:'Tide',color:'#226fa5',rows:dailyRows(tideRows(tide.data||{}),day)}]
+  const events=tideEvents(extremes.data,day)
   const dayLabel=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
   return <section className="iv-surf section">
-    <header className="iv-header"><div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Read the coast. Follow the swell.</p></div><button className="iv-refresh button" onClick={()=>setRefresh(n=>n+1)} disabled={[marine,windSource,tide].some(s=>s.loading)} aria-label="Refresh forecast data">↻ <span>Refresh</span></button></header>
+    <header className="iv-header"><div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Read the coast. Follow the swell.</p></div></header>
     <div className="iv-workspace" data-view={view}>
       <CoastMap spot={spot} onSelect={setSpot} view={view} components={components} wind={wind} time={time} hidden={hidden} state={state}/>
       <aside className="iv-forecast-panel" data-side={spot.lon>-119.86?'left':'right'} aria-label="Shared coastal forecast">
@@ -135,7 +137,8 @@ export default function SurfPage() {
           </div>}
           {view==='Wind' && <div className="iv-wind-summary"><div><span>Wind</span><strong>{display(wind.speed)} <small>mph</small></strong></div><div><span>Gusts</span><strong>{display(wind.gusts)} <small>mph</small></strong></div><div><span>From</span><strong>{Number.isFinite(wind.direction)?`${Math.round(wind.direction)}°`:'—'} <small>{compassName(wind.direction)}</small></strong></div></div>}
           {view==='Swell' && <div className="iv-metric-tabs" role="group" aria-label="Swell chart metric">{[['height','Size'],['period','Period']].map(([key,label])=><button key={key} aria-pressed={metric===key} onClick={()=>setMetric(key)}>{label}</button>)}</div>}
-          <Chart title={view==='Swell'?(metric==='period'?'Swell periods':'Individual swells'):view==='Wind'?'Wind & gusts':'Santa Barbara tide'} unit={view==='Swell'?(metric==='period'?'seconds':'ft offshore'):view==='Wind'?'mph':'ft · MLLW'} series={series} state={state} time={time}/>
+          <Chart title={view==='Swell'?(metric==='period'?'Swell periods':'Individual swells'):view==='Wind'?'Wind & gusts':'Santa Barbara tide'} unit={view==='Swell'?(metric==='period'?'seconds':'ft offshore'):view==='Wind'?'mph':'ft · MLLW'} series={series} state={state} time={time} showHourly={view!=='Tide'}/>
+          {view==='Tide' && <section className="iv-tide-events" aria-label="Daily high and low tides"><h3>High &amp; low tides <span>Pacific time</span></h3>{extremes.loading?<p className="iv-note">Loading tide times…</p>:extremes.error?<p className="iv-note" role="status">High / low times temporarily unavailable.</p>:!events.length?<p className="iv-note">No high / low predictions available for this day.</p>:<ol>{events.map(e=><li key={e.time} data-type={e.type}><span className="iv-tide-kind">{e.type==='H'?'↑ High':'↓ Low'}</span><time dateTime={new Date(e.time*1000).toISOString()}>{new Intl.DateTimeFormat('en-US',{timeZone:ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(e.time*1000))}</time><strong>{display(e.value)} <small>ft</small></strong></li>)}</ol>}</section>}
         </div>
         <div className="iv-hour"><label htmlFor="iv-hour">Time <strong>{hourLabel(time)} PT</strong></label><input id="iv-hour" type="range" min="0" max={hours.length-1} value={selectedIndex} aria-valuetext={`${dayLabel}, ${hourLabel(time)} Pacific`} onChange={e=>setHourIndex(Number(e.target.value))}/><div><span>{hourLabel(hours[0])}</span><span>{hourLabel(hours.at(-1))}</span></div></div>
       </aside>

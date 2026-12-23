@@ -26,6 +26,7 @@ export function sourceUrls(days){
  marine:'https://marine-api.open-meteo.com/v1/marine?latitude=34.40&longitude=-119.87&hourly=swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,tertiary_swell_wave_height,tertiary_swell_wave_period,tertiary_swell_wave_direction&models=ncep_gfswave025&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  wind:'https://api.open-meteo.com/v1/forecast?latitude=34.41&longitude=-119.86&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&forecast_days=8&timeformat=unixtime&timezone=America%2FLos_Angeles',
  tide:`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=iv_surf&begin_date=${days[0].replaceAll('-','')}&range=192&datum=MLLW&station=9411340&time_zone=gmt&units=english&interval=h&format=json`,
+ tideExtremes:`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=iv_surf&begin_date=${days[0].replaceAll('-','')}&range=192&datum=MLLW&station=9411340&time_zone=gmt&units=english&interval=hilo&format=json`,
  }
 }
 export function hourlyRows(data,field,factor=1){const h=data?.hourly;return (h?.time||[]).map((time,i)=>({time,value:numberOrNull(h[field]?.[i])===null?null:Number(h[field][i])*factor}))}
@@ -61,4 +62,18 @@ export function incomingArrow([x,y],from,length=120,gap=12){
 export function compassName(degrees){
  if(numberOrNull(degrees)===null)return '—'
  return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(((degrees%360)+360)%360/22.5)%16]
+}
+
+export function tideEvents(data,day){
+ return dailyRows((data?.predictions||[]).filter(r=>r.type==='H'||r.type==='L').map(r=>({time:Date.parse(r.t.replace(' ','T')+'Z')/1000,value:numberOrNull(r.v),type:r.type})).filter(r=>Number.isFinite(r.time)&&r.value!==null),day).sort((a,b)=>a.time-b.time)
+}
+export function spacedArrow(target,direction,maxLength,tails=[]){
+ let best=incomingArrow(target,direction,maxLength,14),distance=-1
+ for(let length=maxLength;length>=14;length--){
+  const arrow=incomingArrow(target,direction,length,14)
+  const clearance=Math.min(...tails.map(t=>Math.hypot(arrow.start[0]-t[0],arrow.start[1]-t[1])))
+  if(clearance>distance){best=arrow;distance=clearance}
+  if(clearance>=22) return arrow
+ }
+ return best
 }

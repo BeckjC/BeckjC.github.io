@@ -82,3 +82,13 @@ test('hour selector uses Pacific date boundaries including DST 23/25 hour days',
  assert.equal(hoursForDay('2026-12-23').length,24)
  for(const time of hoursForDay('2026-12-23')) assert.equal(localDay(new Date(time*1000)),'2026-12-23')
 })
+
+import { tideEvents, spacedArrow } from '../src/lib/surf.js'
+test('high/low predictions retain exact Pacific times, negative heights and day boundaries',()=>{
+ const data={predictions:[{t:'2026-12-24 07:42',v:'-0.8',type:'L'},{t:'2026-12-23 07:59',v:'5',type:'H'},{t:'2026-12-23 16:23',v:'6.1',type:'H'},{t:'2026-12-24 08:01',v:'3',type:'H'},{t:'2026-12-23 18:00',v:'',type:'L'},{t:'2026-12-23 19:00',v:'1',type:'X'}]}
+ const events=tideEvents(data,'2026-12-23');assert.equal(events.length,2);assert.deepEqual(events.map(e=>e.type),['H','L']);assert.equal(events[0].time,Date.parse('2026-12-23T16:23:00Z')/1000);assert.equal(events[1].value,-.8);assert.deepEqual(tideEvents({},'2026-12-23'),[])
+ const urls=sourceUrls(['2026-12-23']);assert.equal(new URL(urls.tideExtremes).searchParams.get('interval'),'hilo');assert.equal(new URL(urls.tideExtremes).searchParams.get('time_zone'),'gmt')
+})
+test('mobile arrows spread tails along true bearings without moving their target',()=>{
+ const tails=[];for(const direction of [272,263,230]){const a=spacedArrow([63,133],direction,51,tails);for(const b of tails)assert.ok(Math.hypot(a.start[0]-b[0],a.start[1]-b[1])>=19);tails.push(a.start);const v=[a.start[0]-63,a.start[1]-133];assert.ok(Math.abs(v[0]*Math.cos(direction*Math.PI/180)+v[1]*Math.sin(direction*Math.PI/180))<1e-8)}
+})

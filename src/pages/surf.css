@@ -78,23 +78,23 @@
 .iv-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: .75rem; color: var(--muted); font-size: .6rem; line-height: 1.6; }
 .iv-footer details { max-width: 500px; text-align: right; }
 .iv-footer a { text-decoration: underline; text-decoration-color: var(--accent); }
-@media (max-width: 650px) {
+@media (max-width: 999px) {
   .iv-surf { padding-top: .75rem; }
   .iv-header { margin-bottom: .75rem; }
   .iv-header h1 { font-size: 1.45rem; }
   .iv-header p { font-size: .65rem; }
   .iv-refresh { min-height: 36px; padding: 0 .6rem; }
-  .iv-workspace { height: auto; overflow: hidden; border-radius: 16px; }
+  .iv-workspace { height: auto; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; border: 0; border-radius: 0; background: linear-gradient(#f7fbfd,#eaf3fa); }
   .iv-map { position: relative; height: 310px; }
   .iv-map-tools { top: 12px; left: 12px; padding: .3rem .6rem; }
   .iv-map-tools select { font-size: .8rem; }
   .iv-compass { top: 17px; right: 18px; }
   .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 14px; right: auto; bottom: 15px; font-size: .6rem; }
-  .iv-forecast-panel, .iv-forecast-panel[data-side=right], .iv-forecast-panel[data-side=left] { position: relative; left: auto; right: auto; bottom: auto; width: 100%; border: 0; border-top: 1px solid #dbe5ec; border-radius: 0; box-shadow: none; }
+  .iv-forecast-panel, .iv-forecast-panel[data-side=right], .iv-forecast-panel[data-side=left] { position: relative; left: auto; right: auto; bottom: auto; width: calc(100% - 28px); margin: 0 14px 14px; border: 1px solid #d7e4ed; border-radius: 14px; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
   .iv-panel-heading { padding: .9rem 1rem .7rem; }
   .iv-panel-heading h2 { font-size: 1.3rem; }
   .iv-panel-content { max-height: none; padding: .8rem 1rem; }
-  .iv-days { position: relative; left: auto; right: auto; bottom: auto; margin: 0; border: 0; border-top: 1px solid #dbe5ec; border-radius: 0; gap: 1px; padding: 5px; }
+  .iv-days { position: relative; left: auto; right: auto; bottom: auto; margin: 0 14px 14px; border: 1px solid #dbe6ef; border-radius: 10px; background: #ffffffd9; gap: 1px; padding: 5px; }
   .iv-days button { min-width: 0; min-height: 49px; padding: .35rem .1rem; }
   .iv-days button span, .iv-days strong { font-size: .6rem; white-space: nowrap; }
   .iv-footer { font-size: .55rem; }
@@ -128,7 +128,7 @@
   .iv-days button { min-height: 46px; padding: .35rem; }
   .iv-surf .iv-footer { position: absolute; z-index: 4; left: 28px; right: 28px; bottom: 11px; margin: 0; }
   .iv-footer details[open] { position: absolute; right: 0; bottom: 0; width: 420px; max-height: min(400px,65dvh); overflow: auto; padding: 14px; background: white; border: 1px solid #d7e4ed; border-radius: 10px; box-shadow: 0 12px 40px #254c6820; }
-  .iv-flow-current { stroke-dasharray: 2 19; animation: iv-current 3s linear infinite; opacity: .7; }
-  @keyframes iv-current { to { stroke-dashoffset: -42; } }
 }
+.iv-flow-current { stroke-dasharray: 2 19; animation: iv-current 3s linear infinite; opacity: .7; }
+@keyframes iv-current { to { stroke-dashoffset: -42; } }
 @media (prefers-reduced-motion: reduce) { .iv-flow-current { animation: none; } }

@@ -57,15 +57,15 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
   const anchorY = mobile ? height*.43 : height*.47
   const project = (lon,lat) => { const [x,y] = projectMap(lon,lat); return [(x-west)*scale,(y-cy)*scale+anchorY] }
   const coastline = COASTLINE.map(([lon,lat]) => project(lon,lat))
-  const line = coastline.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ')
   const first=coastline[0], last=coastline.at(-1)
-  const land=`M0,0 L0,${first[1]-35} L${first[0]},${first[1]} ${line.slice(line.indexOf('L'))} L${width},${last[1]-35} L${width},0 Z`
+  const line = `M-20,${first[1]-35} Q${first[0]*.6},${first[1]-35} ${first[0]},${first[1]} ` + coastline.slice(1).map(([x,y])=>`L${x},${y}`).join(' ') + ` Q${last[0]+(width-last[0])*.4},${last[1]-35} ${width+20},${last[1]-35}`
+  const land=`${line} L${width+20},-20 L-20,-20 Z`
   const target = project(spot.lon,spot.lat)
   const flows = state?.loading || state?.error ? [] : view === 'Swell' ? components.filter(c=>!hidden.includes(c.id) && c.height>0 && Number.isFinite(c.direction)) : view==='Wind' && wind.speed>0 && Number.isFinite(wind.direction) ? [{id:'wind',name:'Wind',direction:wind.direction,color:'#347f78'}] : []
   return <div className="iv-map" ref={mapRef}>
     <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Stylized north-up Isla Vista coastline. ${view} directions at ${spot.name}, ${hourLabel(time)} Pacific.`}>
       <defs><linearGradient id="iv-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7fbfd"/><stop offset="1" stopColor="#eaf3fa"/></linearGradient>{[...SWELLS,{id:'wind',color:'#347f78'}].map(s=><marker key={s.id} id={`iv-arrow-${s.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill={s.color}/></marker>)}</defs>
-      <rect width={width} height={height} fill={mobile?"#f3f8fc":"url(#iv-water)"}/>
+      <rect width={width} height={height} fill="url(#iv-water)"/>
       <path d={land} fill="#fff"/>
       <path d={line} fill="none" stroke="#d0e0eb" strokeWidth="14" strokeLinejoin="round" opacity=".35"/>
       <path d={line} fill="none" stroke="#8ca6b8" strokeWidth="1.5" strokeLinejoin="round"/>
@@ -81,9 +81,9 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
         const badgeY=arrow.start[1]+(mobile && index===0?-12:mobile && index===1?12:0)
         return <g key={flow.id} className="iv-flow" data-component={flow.id} data-spot={spot.id} data-time={time} data-direction={flow.direction} role="img" aria-label={`${flow.name} from ${bearing(flow.direction)}, toward ${spot.name}`}>
           <defs><linearGradient id={`iv-trail-${flow.id}`} gradientUnits="userSpaceOnUse" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]}><stop offset="0" stopColor={flow.color} stopOpacity=".12"/><stop offset=".6" stopColor={flow.color} stopOpacity=".75"/><stop offset="1" stopColor={flow.color}/></linearGradient></defs>
-          {!mobile && <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth="12" opacity=".08" strokeLinecap="round"/>}
-          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={mobile?flow.color:`url(#iv-trail-${flow.id})`} strokeWidth={mobile?2.5:4} strokeLinecap="round" markerEnd={`url(#iv-arrow-${flow.id})`}/>
-          {!mobile && <line className="iv-flow-current" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke="white" strokeWidth="1.5" strokeLinecap="round"/>}
+          {<line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth={mobile?9:12} opacity=".08" strokeLinecap="round"/>}
+          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={`url(#iv-trail-${flow.id})`} strokeWidth={mobile?3:4} strokeLinecap="round" markerEnd={`url(#iv-arrow-${flow.id})`}/>
+          {<line className="iv-flow-current" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke="white" strokeWidth="1.5" strokeLinecap="round"/>}
           <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.start[0]} y2={badgeY} stroke={flow.color} strokeWidth="1" opacity=".65"/>
           <circle cx={arrow.start[0]} cy={badgeY} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
           <text x={arrow.start[0]} y={badgeY+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>

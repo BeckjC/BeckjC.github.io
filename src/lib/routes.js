@@ -64,7 +64,8 @@ function parsePathname(pathname) {
     return { page: pageKeys.home, source: 'path' }
   }
 
-  const [page, slug] = segments
+  const [rawPage, slug] = segments
+  const page = normalizePageKey(rawPage)
 
   if ((page === pageKeys.blog || page === pageKeys.recipes || page === pageKeys.emails) && slug) {
     return { page, slug, source: 'path' }

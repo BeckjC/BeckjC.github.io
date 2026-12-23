@@ -11,12 +11,12 @@ test('parseLocation supports root path routes', () => {
   })
 
   assert.deepEqual(parseLocation({ pathname: '/sites', hash: '' }), {
-    page: pageKeys.services,
+    page: pageKeys.surf,
     source: 'path',
   })
 
   assert.deepEqual(parseLocation({ pathname: '/sign-me-up', hash: '' }), {
-    page: pageKeys.siteSignup,
+    page: pageKeys.surf,
     source: 'path',
   })
 
@@ -59,8 +59,8 @@ test('legacy hashes still resolve and normalize', () => {
 
   assert.equal(shouldNormalizeLegacyHash({ pathname: '/', hash: '#contact' }), true)
   assert.equal(getRoutePath({ page: pageKeys.about }), '/about-me')
-  assert.equal(getRoutePath({ page: pageKeys.services }), '/sites')
-  assert.equal(getRoutePath({ page: pageKeys.siteSignup }), '/sign-me-up')
+  assert.equal(getRoutePath({ page: 'sites' }), '/surf')
+  assert.equal(getRoutePath({ page: 'sign-me-up' }), '/surf')
   assert.equal(getRoutePath({ page: pageKeys.emails }), '/emails')
   assert.equal(getRoutePath({ page: pageKeys.emails, slug: '2026-07-25-sample-email' }), '/emails/2026-07-25-sample-email')
   assert.equal(getLegacyHash({ page: pageKeys.about }), '#contact')
@@ -72,4 +72,13 @@ test('unknown routes fall back home', () => {
     source: 'path',
     notFound: true,
   })
+})
+
+import { navItems, siteSections } from '../src/siteConfig.js'
+test('IV Surf replaces retired Sites links and legacy routes',()=>{
+ assert.deepEqual(navItems.slice(0,2).map(i=>i.key),['home','surf'])
+ assert.equal(navItems.some(i=>i.key==='sites'),false)
+ assert.equal(siteSections.some(i=>['sites','sign-me-up'].includes(i.key)),false)
+ for(const path of ['/sites','/sites/','/sign-me-up']) assert.equal(parseLocation({pathname:path}).page,'surf')
+ for(const hash of ['#sites','#sign-me-up']) assert.equal(parseLocation({pathname:'/',hash}).page,'surf')
 })

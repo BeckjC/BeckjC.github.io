@@ -29,7 +29,6 @@ export function sourceUrls(days){
  }
 }
 export function hourlyRows(data,field,factor=1){const h=data?.hourly;return (h?.time||[]).map((time,i)=>({time,value:numberOrNull(h[field]?.[i])===null?null:Number(h[field][i])*factor}))}
-// Unrotated Web Mercator, matching the north-up OpenStreetMap tile grid.
 export function projectMap(lon,lat){
  const scale=256*2**14
  return [(lon+180)/360*scale,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*scale]
@@ -54,8 +53,6 @@ export function hoursForDay(day){
  const start=Date.parse(day+'T00:00:00Z')/1000
  return Array.from({length:48},(_,i)=>start+i*3600).filter(t=>localDay(new Date(t*1000))===day)
 }
-// Weather bearings describe the source, clockwise from true north. Tail at
-// that bearing; arrowhead near the selected spot. Never reverse to 'from'.
 export function incomingArrow([x,y],from,length=120,gap=12){
  if(numberOrNull(from)===null)return null
  const r=from*Math.PI/180,dx=Math.sin(r),dy=-Math.cos(r)

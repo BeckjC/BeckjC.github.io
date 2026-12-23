@@ -49,11 +49,12 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
     observer.observe(mapRef.current)
     return () => observer.disconnect()
   }, [])
-  const mobile = width < 650
+  const mobile = width < 1000
+  const mapWidth = mobile ? width : width - 410
   const [west,cy] = projectMap(-119.895,34.408)
   const [east] = projectMap(-119.830,34.408)
-  const scale = width/(east-west)
-  const anchorY = mobile ? height*.43 : Math.min(height*.23,185)
+  const scale = mapWidth/(east-west)
+  const anchorY = mobile ? height*.43 : height*.47
   const project = (lon,lat) => { const [x,y] = projectMap(lon,lat); return [(x-west)*scale,(y-cy)*scale+anchorY] }
   const coastline = COASTLINE.map(([lon,lat]) => project(lon,lat))
   const line = coastline.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ')
@@ -63,13 +64,13 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
   const flows = state?.loading || state?.error ? [] : view === 'Swell' ? components.filter(c=>!hidden.includes(c.id) && c.height>0 && Number.isFinite(c.direction)) : view==='Wind' && wind.speed>0 && Number.isFinite(wind.direction) ? [{id:'wind',name:'Wind',direction:wind.direction,color:'#347f78'}] : []
   return <div className="iv-map" ref={mapRef}>
     <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Stylized north-up Isla Vista coastline. ${view} directions at ${spot.name}, ${hourLabel(time)} Pacific.`}>
-      <defs>{[...SWELLS,{id:'wind',color:'#347f78'}].map(s=><marker key={s.id} id={`iv-arrow-${s.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill={s.color}/></marker>)}</defs>
-      <rect width={width} height={height} fill="#f3f8fc"/>
+      <defs><linearGradient id="iv-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7fbfd"/><stop offset="1" stopColor="#eaf3fa"/></linearGradient>{[...SWELLS,{id:'wind',color:'#347f78'}].map(s=><marker key={s.id} id={`iv-arrow-${s.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill={s.color}/></marker>)}</defs>
+      <rect width={width} height={height} fill={mobile?"#f3f8fc":"url(#iv-water)"}/>
       <path d={land} fill="#fff"/>
       <path d={line} fill="none" stroke="#d0e0eb" strokeWidth="14" strokeLinejoin="round" opacity=".35"/>
       <path d={line} fill="none" stroke="#8ca6b8" strokeWidth="1.5" strokeLinejoin="round"/>
-      <text className="iv-land-label" x={width*.52} y={anchorY-50} textAnchor="middle">ISLA VISTA</text>
-      {!mobile && <text className="iv-ocean-label" x={width*.64} y={anchorY+220} textAnchor="middle">SANTA BARBARA CHANNEL</text>}
+      <text className="iv-land-label" x={mapWidth*.52} y={anchorY-50} textAnchor="middle">ISLA VISTA</text>
+      {!mobile && <text className="iv-ocean-label" x={mapWidth*.62} y={anchorY+220} textAnchor="middle">SANTA BARBARA CHANNEL</text>}
       {flows.map(flow => {
         const index=SWELLS.findIndex(s=>s.id===flow.id)
         const radians=flow.direction*Math.PI/180, dx=Math.sin(radians), dy=-Math.cos(radians)
@@ -79,7 +80,10 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
         const arrow=incomingArrow(target,flow.direction,length,14)
         const badgeY=arrow.start[1]+(mobile && index===0?-12:mobile && index===1?12:0)
         return <g key={flow.id} className="iv-flow" data-component={flow.id} data-spot={spot.id} data-time={time} data-direction={flow.direction} role="img" aria-label={`${flow.name} from ${bearing(flow.direction)}, toward ${spot.name}`}>
-          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth="2.5" markerEnd={`url(#iv-arrow-${flow.id})`}/>
+          <defs><linearGradient id={`iv-trail-${flow.id}`} gradientUnits="userSpaceOnUse" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]}><stop offset="0" stopColor={flow.color} stopOpacity=".12"/><stop offset=".6" stopColor={flow.color} stopOpacity=".75"/><stop offset="1" stopColor={flow.color}/></linearGradient></defs>
+          {!mobile && <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={flow.color} strokeWidth="12" opacity=".08" strokeLinecap="round"/>}
+          <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke={mobile?flow.color:`url(#iv-trail-${flow.id})`} strokeWidth={mobile?2.5:4} strokeLinecap="round" markerEnd={`url(#iv-arrow-${flow.id})`}/>
+          {!mobile && <line className="iv-flow-current" x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.end[0]} y2={arrow.end[1]} stroke="white" strokeWidth="1.5" strokeLinecap="round"/>}
           <line x1={arrow.start[0]} y1={arrow.start[1]} x2={arrow.start[0]} y2={badgeY} stroke={flow.color} strokeWidth="1" opacity=".65"/>
           <circle cx={arrow.start[0]} cy={badgeY} r="9" fill="white" stroke={flow.color} strokeWidth="1.5"/>
           <text x={arrow.start[0]} y={badgeY+3.5} textAnchor="middle" fill={flow.color} fontSize="10" fontWeight="700">{view==='Wind'?'W':index+1}</text>
@@ -118,7 +122,7 @@ export default function SurfPage() {
   const dayLabel=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
   return <section className="iv-surf section">
     <header className="iv-header"><div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Read the coast. Follow the swell.</p></div><button className="iv-refresh button" onClick={()=>setRefresh(n=>n+1)} disabled={[marine,windSource,tide].some(s=>s.loading)} aria-label="Refresh forecast data">↻ <span>Refresh</span></button></header>
-    <div className="iv-workspace">
+    <div className="iv-workspace" data-view={view}>
       <CoastMap spot={spot} onSelect={setSpot} view={view} components={components} wind={wind} time={time} hidden={hidden} state={state}/>
       <aside className="iv-forecast-panel" data-side={spot.lon>-119.86?'left':'right'} aria-label="Shared coastal forecast">
         <div className="iv-panel-heading"><div><p className="iv-eyebrow">{dayLabel} · {hourLabel(time)} PT</p><h2>{view==='Tide'?'Coastal tide':spot.name}</h2></div><span className="iv-regional">Regional<br/>forecast</span></div>

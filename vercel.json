@@ -8,5 +8,23 @@
       "source": "/(.*)",
       "destination": "/"
     }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "echo/recipe-finder-review-2026-11-20": false,
+      "echo/recipe-style-deploy-2026-11-20": false
+    }
+  },
+  "redirects": [
+    {
+      "source": "/sites/:path*",
+      "destination": "/surf",
+      "permanent": true
+    },
+    {
+      "source": "/sign-me-up/:path*",
+      "destination": "/surf",
+      "permanent": true
+    }
   ]
 }

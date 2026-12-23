@@ -100,3 +100,35 @@
   .iv-footer { font-size: .55rem; }
   .iv-footer details { max-width: 55%; }
 }
+@media (min-width: 1000px) {
+  .site-shell--surf > .topbar { position: fixed; z-index: 20; top: 0; left: 0; width: 100%; padding: 12px 28px; border: 0; background: #ffffffc9; backdrop-filter: blur(16px); }
+  .site-shell--surf .nav-logo { width: 42px; height: 42px; }
+  .site-shell--surf .nav { gap: 1.2rem; font-size: .85rem; }
+  .site-shell--surf .iv-surf { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; padding: 0; }
+  .iv-surf .iv-header { position: absolute; z-index: 3; top: 90px; left: 28px; right: 28px; margin: 0; pointer-events: none; }
+  .iv-header h1 { font-size: 1.6rem; }
+  .iv-header p { font-size: .65rem; }
+  .iv-header .iv-refresh { pointer-events: auto; margin-right: 40px; background: #ffffffb0; }
+  .iv-surf .iv-workspace { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .iv-map-tools { top: 168px; left: 28px; border: 1px solid #dae6ee; box-shadow: 0 3px 18px #284f6908; }
+  .iv-compass { top: 98px; right: 28px; }
+  .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 28px; right: auto; bottom: 115px; }
+  .iv-forecast-panel, .iv-forecast-panel[data-side=left], .iv-forecast-panel[data-side=right] { left: auto; right: 28px; bottom: 112px; width: 350px; max-height: calc(100dvh - 260px); display: flex; flex-direction: column; border-color: #d7e4ed; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
+  .iv-panel-heading { padding: .65rem .9rem .4rem; flex: none; }
+  .iv-panel-heading h2 { font-size: 1.2rem; }
+  .iv-view-tabs { flex: none; }
+  .iv-view-tabs button { padding: .45rem .3rem; }
+  .iv-panel-content { min-height: 0; padding: .6rem .9rem; max-height: none; overflow-y: auto; flex: 1; }
+  .iv-chart svg { height: 82px; }
+  .iv-swell-row { padding: .18rem 0; }
+  .iv-hour { padding: .4rem .9rem; flex: none; }
+  .iv-hour input { height: 18px; margin: .2rem 0 0; }
+  .iv-hour > div { display: none; }
+  .iv-days { left: 28px; right: 28px; bottom: 40px; padding: 4px; border-color: #dbe6ef; backdrop-filter: blur(16px); background: #ffffffd9; }
+  .iv-days button { min-height: 46px; padding: .35rem; }
+  .iv-surf .iv-footer { position: absolute; z-index: 4; left: 28px; right: 28px; bottom: 11px; margin: 0; }
+  .iv-footer details[open] { position: absolute; right: 0; bottom: 0; width: 420px; max-height: min(400px,65dvh); overflow: auto; padding: 14px; background: white; border: 1px solid #d7e4ed; border-radius: 10px; box-shadow: 0 12px 40px #254c6820; }
+  .iv-flow-current { stroke-dasharray: 2 19; animation: iv-current 3s linear infinite; opacity: .7; }
+  @keyframes iv-current { to { stroke-dashoffset: -42; } }
+}
+@media (prefers-reduced-motion: reduce) { .iv-flow-current { animation: none; } }

@@ -16,20 +16,10 @@ export function getMetadataForRoute(route, entry) {
   const canonicalUrl = `${SITE_URL}${canonicalPath}`
 
   const pageMetadata = {
-    [pageKeys.surf]: { title: 'Isla Vista Surf — Sands to Poles', description: 'A local surf field guide: seven-day spot forecasts, swell, wind, tides and nearby observations for Isla Vista.', type: 'website' },
+    [pageKeys.surf]: { title: 'Isla Vista Surf — Sands to Poles', description: 'Explore Isla Vista’s coastline with individual swell directions, coastal wind, and tides. Seven-day regional forecasts from Sands to Poles.', type: 'website' },
     [pageKeys.home]: {
       title: DEFAULT_TITLE,
       description: DEFAULT_DESCRIPTION,
-      type: 'website',
-    },
-    [pageKeys.services]: {
-      title: 'Sites',
-      description: 'Simple, affordable websites from Beck and E.C.H.O. for people and small businesses that need a good-looking site without overpaying.',
-      type: 'website',
-    },
-    [pageKeys.siteSignup]: {
-      title: 'Sign me up!',
-      description: 'Site intake form for Beck and E.C.H.O.’s simple website offer.',
       type: 'website',
     },
     [pageKeys.adventures]: {

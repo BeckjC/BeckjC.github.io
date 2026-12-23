@@ -12,8 +12,6 @@ import EntryPage from './pages/EntryPage.jsx'
 import EmailsPage from './pages/EmailsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
-import ServicesPage from './pages/ServicesPage.jsx'
-import SitesSignupPage from './pages/SitesSignupPage.jsx'
 
 const SurfPage = lazy(() => import('./pages/SurfPage.jsx'))
 
@@ -178,7 +176,7 @@ function App() {
   const getEmailEntryHref = (slug) => getRoutePath({ page: pageKeys.emails, slug })
 
   return (
-    <div className="site-shell">
+    <div className={`site-shell${route.page === pageKeys.surf ? ' site-shell--surf' : ''}`}>
       <header className="topbar">
         <a
           className="brand brand-button"
@@ -220,8 +218,6 @@ function App() {
       <main id="top">
         {route.page === pageKeys.surf && <Suspense fallback={<LoadingPage />}><SurfPage /></Suspense>}
         {route.page === pageKeys.home && <HomePage />}
-        {route.page === pageKeys.services && <ServicesPage />}
-        {route.page === pageKeys.siteSignup && <SitesSignupPage />}
         {route.page === pageKeys.adventures && (
           <Suspense fallback={<LoadingPage />}>
             <AdventuresPage />

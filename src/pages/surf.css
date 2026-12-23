@@ -1,7 +1,4 @@
 .iv-surf { padding-top: 1.25rem; padding-bottom: 1rem; color: var(--text); }
-.iv-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.iv-header h1 { margin: 0; font-size: clamp(1.5rem,3vw,2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
-.iv-header p { margin: .4rem 0 0; font-size: .75rem; color: var(--muted); }
 .iv-workspace { position: relative; isolation: isolate; height: 900px; border: 1px solid var(--line); border-radius: 22px; background: #f3f8fc; overflow: hidden; }
 .iv-map { position: absolute; inset: 0; }
 .iv-map > svg { display: block; width: 100%; height: 100%; }
@@ -79,11 +76,9 @@
 .iv-footer a { text-decoration: underline; text-decoration-color: var(--accent); }
 @media (max-width: 999px) {
   .iv-surf { padding-top: .75rem; }
-  .iv-header { margin-bottom: .75rem; }
-  .iv-header h1 { font-size: 1.45rem; }
-  .iv-header p { font-size: .65rem; }
   .iv-workspace { height: auto; width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden; border: 0; border-radius: 0; background: linear-gradient(#f7fbfd,#eaf3fa); }
   .iv-map { position: relative; height: 310px; }
+  .iv-hour { border-top: 0; border-bottom: 1px solid #edf1f4; padding: .75rem 1rem .6rem; }
   .iv-map-tools { top: 12px; left: 12px; padding: .3rem .6rem; }
   .iv-map-tools select { font-size: .8rem; }
   .iv-compass { top: 17px; right: 18px; }
@@ -103,9 +98,6 @@
   .site-shell--surf .nav-logo { width: 42px; height: 42px; }
   .site-shell--surf .nav { gap: 1.2rem; font-size: .85rem; }
   .site-shell--surf .iv-surf { position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; padding: 0; }
-  .iv-surf .iv-header { position: absolute; z-index: 3; top: 90px; left: 28px; right: 28px; margin: 0; pointer-events: none; }
-  .iv-header h1 { font-size: 1.6rem; }
-  .iv-header p { font-size: .65rem; }
   .iv-surf .iv-workspace { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
   .iv-map-tools { top: 168px; left: 28px; border: 1px solid #dae6ee; box-shadow: 0 3px 18px #284f6908; }
   .iv-compass { top: 98px; right: 28px; }
@@ -118,7 +110,7 @@
   .iv-panel-content { min-height: 0; padding: .6rem .9rem; max-height: none; overflow-y: auto; flex: 1; }
   .iv-chart svg { height: 82px; }
   .iv-swell-row { padding: .18rem 0; }
-  .iv-hour { padding: .4rem .9rem; flex: none; }
+  .iv-hour { order: 1; padding: .4rem .9rem; flex: none; }
   .iv-hour input { height: 18px; margin: .2rem 0 0; }
   .iv-hour > div { display: none; }
   .iv-days { left: 28px; right: 28px; bottom: 40px; padding: 4px; border-color: #dbe6ef; backdrop-filter: blur(16px); background: #ffffffd9; }

@@ -58,8 +58,8 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
   const project = (lon,lat) => { const [x,y] = projectMap(lon,lat); return [(x-west)*scale,(y-cy)*scale+anchorY] }
   const coastline = COASTLINE.map(([lon,lat]) => project(lon,lat))
   const first=coastline[0], last=coastline.at(-1)
-  const line = `M-20,${first[1]-35} Q${first[0]*.6},${first[1]-35} ${first[0]},${first[1]} ` + coastline.slice(1).map(([x,y])=>`L${x},${y}`).join(' ') + ` Q${last[0]+(width-last[0])*.4},${last[1]-35} ${width+20},${last[1]-35}`
-  const land=`${line} L${width+20},-20 L-20,-20 Z`
+  const line = coastline.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ')
+  const land=`${line} L${last[0]},-10000 L${first[0]},-10000 Z`
   const target = project(spot.lon,spot.lat)
   const flows = state?.loading || state?.error ? [] : view === 'Swell' ? components.filter(c=>!hidden.includes(c.id) && c.height>0 && Number.isFinite(c.direction)) : view==='Wind' && wind.speed>0 && Number.isFinite(wind.direction) ? [{id:'wind',name:'Wind',direction:wind.direction,color:'#347f78'}] : []
   const tails=[]
@@ -123,10 +123,10 @@ export default function SurfPage() {
   const events=tideEvents(extremes.data,day)
   const dayLabel=new Date(day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
   return <section className="iv-surf section">
-    <header className="iv-header"><div><h1>Isla Vista <span className="accent-text">surf</span></h1><p>Read the coast. Follow the swell.</p></div></header>
     <div className="iv-workspace" data-view={view}>
       <CoastMap spot={spot} onSelect={setSpot} view={view} components={components} wind={wind} time={time} hidden={hidden} state={state}/>
       <aside className="iv-forecast-panel" data-side={spot.lon>-119.86?'left':'right'} aria-label="Shared coastal forecast">
+        <div className="iv-hour"><label htmlFor="iv-hour">Time <strong>{hourLabel(time)} PT</strong></label><input id="iv-hour" type="range" min="0" max={hours.length-1} value={selectedIndex} aria-valuetext={`${dayLabel}, ${hourLabel(time)} Pacific`} onChange={e=>setHourIndex(Number(e.target.value))}/><div><span>{hourLabel(hours[0])}</span><span>{hourLabel(hours.at(-1))}</span></div></div>
         <div className="iv-panel-heading"><div><p className="iv-eyebrow">{dayLabel} · {hourLabel(time)} PT</p><h2>{view==='Tide'?'Coastal tide':spot.name}</h2></div><span className="iv-regional">Regional<br/>forecast</span></div>
         <div className="iv-view-tabs" role="group" aria-label="Forecast view">{['Swell','Wind','Tide'].map(v=><button key={v} aria-pressed={view===v} onClick={()=>chooseView(v)}>{v}</button>)}</div>
         <div className="iv-panel-content">
@@ -140,10 +140,9 @@ export default function SurfPage() {
           <Chart title={view==='Swell'?(metric==='period'?'Swell periods':'Individual swells'):view==='Wind'?'Wind & gusts':'Santa Barbara tide'} unit={view==='Swell'?(metric==='period'?'seconds':'ft offshore'):view==='Wind'?'mph':'ft · MLLW'} series={series} state={state} time={time} showHourly={view!=='Tide'}/>
           {view==='Tide' && <section className="iv-tide-events" aria-label="Daily high and low tides"><h3>High &amp; low tides <span>Pacific time</span></h3>{extremes.loading?<p className="iv-note">Loading tide times…</p>:extremes.error?<p className="iv-note" role="status">High / low times temporarily unavailable.</p>:!events.length?<p className="iv-note">No high / low predictions available for this day.</p>:<ol>{events.map(e=><li key={e.time} data-type={e.type}><span className="iv-tide-kind">{e.type==='H'?'↑ High':'↓ Low'}</span><time dateTime={new Date(e.time*1000).toISOString()}>{new Intl.DateTimeFormat('en-US',{timeZone:ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(e.time*1000))}</time><strong>{display(e.value)} <small>ft</small></strong></li>)}</ol>}</section>}
         </div>
-        <div className="iv-hour"><label htmlFor="iv-hour">Time <strong>{hourLabel(time)} PT</strong></label><input id="iv-hour" type="range" min="0" max={hours.length-1} value={selectedIndex} aria-valuetext={`${dayLabel}, ${hourLabel(time)} Pacific`} onChange={e=>setHourIndex(Number(e.target.value))}/><div><span>{hourLabel(hours[0])}</span><span>{hourLabel(hours.at(-1))}</span></div></div>
       </aside>
       <nav className="iv-days" aria-label="Forecast day">{days.map((d,i)=><button key={d} onClick={()=>setDay(d)} aria-pressed={day===d}><span>{i===0?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'})}</span><strong>{new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</strong></button>)}</nav>
     </div>
-    <footer className="iv-footer"><span>North up · All times Pacific{days.indexOf(day)>3?' · Long-range outlook':''}</span><details><summary>Sources & notes</summary><p>Shared regional inputs for Sands–Poles. Swell components use NOAA GFS Wave via Open-Meteo (~25 km grid); component ranks can change with time. Arrows point from the forecast source direction toward your selected spot, not a modeled nearshore path. They do not calculate island shadowing, refraction, or breaking height. Missing components are shown as —, not zero.</p><p>Wind: Open-Meteo coastal forecast. Tide: NOAA Santa Barbara, MLLW. Shoreline is a simplified vector from OpenStreetMap; not for navigation. Forecasts refresh every 20 minutes.</p><p><a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo / NOAA GFS</a> · <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9411340">NOAA tides</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></p></details></footer>
+    <footer className="iv-footer"><span>All times Pacific{days.indexOf(day)>3?' · Long-range outlook':''}</span><details><summary>Sources & notes</summary><p>Shared regional inputs for Sands–Poles. Swell components use NOAA GFS Wave via Open-Meteo (~25 km grid); component ranks can change with time. Arrows point from the forecast source direction toward your selected spot, not a modeled nearshore path. They do not calculate island shadowing, refraction, or breaking height. Missing components are shown as —, not zero.</p><p>Wind: Open-Meteo coastal forecast. Tide: NOAA Santa Barbara, MLLW. Shoreline is a simplified vector from OpenStreetMap; not for navigation. Forecasts refresh every 20 minutes.</p><p><a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo / NOAA GFS</a> · <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=9411340">NOAA tides</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></p></details></footer>
   </section>
 }

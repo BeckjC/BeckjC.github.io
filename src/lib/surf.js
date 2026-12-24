@@ -54,6 +54,10 @@ export function hoursForDay(day){
  const start=Date.parse(day+'T00:00:00Z')/1000
  return Array.from({length:48},(_,i)=>start+i*3600).filter(t=>localDay(new Date(t*1000))===day)
 }
+export function nearestHourIndex(hours,now=new Date()){
+ const time=now.getTime()/1000
+ return hours.reduce((best,hour,index)=>Math.abs(hour-time)<=Math.abs(hours[best]-time)?index:best,0)
+}
 export function incomingArrow([x,y],from,length=120,gap=12){
  if(numberOrNull(from)===null)return null
  const r=from*Math.PI/180,dx=Math.sin(r),dy=-Math.cos(r)

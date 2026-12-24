@@ -92,3 +92,16 @@ test('high/low predictions retain exact Pacific times, negative heights and day 
 test('mobile arrows spread tails along true bearings without moving their target',()=>{
  const tails=[];for(const direction of [272,263,230]){const a=spacedArrow([63,133],direction,51,tails);for(const b of tails)assert.ok(Math.hypot(a.start[0]-b[0],a.start[1]-b[1])>=19);tails.push(a.start);const v=[a.start[0]-63,a.start[1]-133];assert.ok(Math.abs(v[0]*Math.cos(direction*Math.PI/180)+v[1]*Math.sin(direction*Math.PI/180))<1e-8)}
 })
+
+import { nearestHourIndex } from '../src/lib/surf.js'
+test('initial slider picks the nearest available Pacific hour, rounding ties forward',()=>{
+ const hours=hoursForDay('2026-12-23')
+ for(const [instant,index] of [['2026-12-23T18:29:59Z',10],['2026-12-23T18:30:00Z',11],['2026-12-23T18:45:00Z',11],['2026-12-23T08:00:00Z',0],['2026-12-24T07:59:00Z',23]]) assert.equal(nearestHourIndex(hours,new Date(instant)),index)
+ assert.equal(nearestHourIndex([],new Date()),0)
+})
+test('nearest hour uses real timestamps through missing and repeated DST hours',()=>{
+ for(const [day,instant,expected] of [['2026-03-08','2026-03-08T09:45:00Z','2026-03-08T10:00:00Z'],['2026-11-01','2026-11-01T08:45:00Z','2026-11-01T09:00:00Z'],['2026-11-01','2026-11-01T09:45:00Z','2026-11-01T10:00:00Z']]) {
+  const hours=hoursForDay(day)
+  assert.equal(hours[nearestHourIndex(hours,new Date(instant))],Date.parse(expected)/1000)
+ }
+})

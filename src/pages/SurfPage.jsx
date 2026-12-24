@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SPOTS, SWELLS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, swellComponents, windAt, hoursForDay, incomingArrow, compassName, tideEvents, spacedArrow } from '../lib/surf.js'
+import { SPOTS, SWELLS, ZONE, projectMap, forecastDays, dailyRows, cachedFetch, sourceUrls, hourlyRows, tideRows, hourLabel, swellComponents, windAt, hoursForDay, nearestHourIndex, incomingArrow, compassName, tideEvents, spacedArrow } from '../lib/surf.js'
 import { COASTLINE } from '../lib/iv-coastline.js'
 import './surf.css'
 
@@ -121,8 +121,8 @@ function CoastMap({spot, onSelect, view, components, wind, time, hidden, state})
 export default function SurfPage() {
   const [spot,setSpot]=useState(SPOTS[0]), [refresh,setRefresh]=useState(0)
   const [view,setView]=useState('Swell'), [metric,setMetric]=useState('height')
-  const [hidden,setHidden]=useState([]), [hourIndex,setHourIndex]=useState(12)
   const days=useMemo(()=>forecastDays(),[refresh]), [day,setDay]=useState(days[0])
+  const [hidden,setHidden]=useState([]), [hourIndex,setHourIndex]=useState(()=>nearestHourIndex(hoursForDay(day)))
   useEffect(()=>{const timer=setInterval(()=>setRefresh(n=>n+1),20*60000);return()=>clearInterval(timer)},[])
   useEffect(()=>{if(!days.includes(day))setDay(days[0])},[days,day])
   const urls=sourceUrls(days), marine=useSource(urls.marine,refresh), windSource=useSource(urls.wind,refresh), tide=useSource(urls.tide,refresh), extremes=useSource(urls.tideExtremes,refresh)

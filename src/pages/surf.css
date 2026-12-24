@@ -25,8 +25,6 @@
 .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: auto; right: 22px; }
 .iv-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1.1rem .6rem; }
 .iv-eyebrow { margin: 0; font-size: .65rem; color: var(--muted); line-height: 1.6; }
-.iv-panel-heading h2 { font-size: 1.45rem; letter-spacing: -.035em; font-weight: 600; margin: .15rem 0 0; }
-.iv-regional { font-size: .6rem; color: #81929e; text-align: right; line-height: 1.5; }
 .iv-view-tabs { display: flex; padding: 0 .8rem; border-bottom: 1px solid var(--line); gap: .25rem; }
 .iv-view-tabs button { flex: 1; padding: .65rem .3rem; font-size: .8rem; border-bottom: 2px solid transparent; color: var(--muted); }
 .iv-view-tabs button[aria-pressed=true] { color: var(--text); border-color: var(--accent-strong); }
@@ -87,7 +85,6 @@
   .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 14px; right: auto; bottom: 15px; font-size: .6rem; }
   .iv-forecast-panel, .iv-forecast-panel[data-side=right], .iv-forecast-panel[data-side=left] { position: relative; left: auto; right: auto; bottom: auto; width: calc(100% - 28px); margin: 0 14px 14px; border: 1px solid #d7e4ed; border-radius: 14px; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
   .iv-panel-heading { padding: .9rem 1rem .7rem; }
-  .iv-panel-heading h2 { font-size: 1.3rem; }
   .iv-panel-content { max-height: none; padding: .8rem 1rem; }
   .iv-days { position: relative; left: auto; right: auto; bottom: auto; margin: 0 14px 14px; border: 1px solid #dbe6ef; border-radius: 10px; background: #ffffffd9; gap: 1px; padding: 5px; }
   .iv-days button { min-width: 0; min-height: 49px; padding: .35rem .1rem; }
@@ -106,7 +103,6 @@
   .iv-map-caption, .iv-workspace:has(.iv-forecast-panel[data-side=left]) .iv-map-caption { left: 28px; right: auto; bottom: 115px; }
   .iv-forecast-panel, .iv-forecast-panel[data-side=left], .iv-forecast-panel[data-side=right] { left: auto; right: 28px; bottom: 112px; width: 350px; max-height: calc(100dvh - 260px); display: flex; flex-direction: column; border-color: #d7e4ed; background: #ffffffed; backdrop-filter: blur(20px); box-shadow: 0 16px 50px #284b6810; }
   .iv-panel-heading { padding: .65rem .9rem .4rem; flex: none; }
-  .iv-panel-heading h2 { font-size: 1.2rem; }
   .iv-view-tabs { flex: none; }
   .iv-view-tabs button { padding: .45rem .3rem; }
   .iv-panel-content { min-height: 0; padding: .6rem .9rem; max-height: none; overflow-y: auto; flex: 1; }

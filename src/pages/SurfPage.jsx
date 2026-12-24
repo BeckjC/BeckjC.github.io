@@ -138,7 +138,7 @@ export default function SurfPage() {
       <CoastMap spot={spot} onSelect={setSpot} view={view} components={components} wind={wind} time={time} hidden={hidden} state={state}/>
       <aside className="iv-forecast-panel" data-side={spot.lon>-119.86?'left':'right'} aria-label="Shared coastal forecast">
         <div className="iv-hour"><label htmlFor="iv-hour">Time <strong>{hourLabel(time)} PT</strong></label><input id="iv-hour" type="range" min="0" max={hours.length-1} value={selectedIndex} aria-valuetext={`${dayLabel}, ${hourLabel(time)} Pacific`} onChange={e=>setHourIndex(Number(e.target.value))}/><div><span>{hourLabel(hours[0])}</span><span>{hourLabel(hours.at(-1))}</span></div></div>
-        <div className="iv-panel-heading"><div><p className="iv-eyebrow">{dayLabel} · {hourLabel(time)} PT</p><h2>{view==='Tide'?'Coastal tide':spot.name}</h2></div><span className="iv-regional">Regional<br/>forecast</span></div>
+        <div className="iv-panel-heading"><p className="iv-eyebrow">{dayLabel} · {hourLabel(time)} PT</p></div>
         <div className="iv-view-tabs" role="group" aria-label="Forecast view">{['Swell','Wind','Tide'].map(v=><button key={v} aria-pressed={view===v} onClick={()=>chooseView(v)}>{v}</button>)}</div>
         <div className="iv-panel-content">
           {view==='Swell' && <div className="iv-swell-list" aria-label="Individual offshore swells">
